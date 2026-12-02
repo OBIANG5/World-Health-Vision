@@ -70,7 +70,7 @@ function AppContent(){
  function openCountry(iso3:string,s:"overview"|"compare"|"news"="overview"){setScope(iso3);setRegion(null);setShowStatRegions(false);setTool(null);setPage("home");setSection(s);navigate({kind:"country",iso3});}
  function closeTool(){setTool(null);}
  function openTool(t:ToolKey){setTool(t);}
- function openVision(id:VisionId){setScope(activeIso??null);setSelectedVision(id);setPage("services");navigate({kind:"visions",product:id});}
+ function openVision(id:VisionId){setTool(null);setScope(activeIso??null);setSelectedVision(id);setPage("services");navigate({kind:"visions",product:id});}
  function openAction(a:VisionAction){
   if(a==="country"){if(activeIso)openCountry(activeIso);else go("home");return;}
   if(a==="favorites"){openTool("favorites");return;}
@@ -91,7 +91,7 @@ function AppContent(){
   <main className="wv6-main">
    {home&&<V6Home countries={countries} language={lang} onCountry={openCountry} onRegion={openRegion} focus={focus} setFocus={setFocus} globe={<EyeMapFrame drawerOpen={false} countries={countries} selectedCountryIso3={scope??""} onCountryClick={openCountry} focus={focus}/>} onSearch={()=>navigate({kind:"search"})} onTool={openTool}/>}
    {displayedPage==="news"&&route.kind==="home"&&<section className="wv6-content"><h1>{label("Actualités","News")}</h1><p className="wv6-muted">{label("Actualités par pays et recherche de publications.","Country news and publication discovery.")}</p><button className="wv6-row" onClick={()=>openTool("radar")}><WorldIcon name="search"/><span>Global Radar<small>{label("Comparer les publications","Compare publications")}</small></span><WorldIcon name="arrow"/></button><h2>{label("Actualités par pays","Country news")}</h2><select aria-label={label("Choisir un pays","Choose country")} defaultValue="" onChange={e=>openCountry(e.target.value,"news")}><option value="" disabled>{label("Choisir un pays","Choose country")}</option>{countries.map(c=><option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}</select></section>}
-   {displayedPage==="services"&&<V6Services language={lang} country={scope?countries.find(c=>c.iso3===scope):undefined} selected={selectedVision??(route.kind==="visions"?route.product:null)} onSelect={setSelectedVision} onTool={openTool} onCountry={()=>scope&&openCountry(scope)} onClear={()=>{setScope(null);setSelectedVision(null);}}/>}
+   {displayedPage==="services"&&<V6Services language={lang} country={scope?countries.find(c=>c.iso3===scope):undefined} selected={selectedVision} onSelect={setSelectedVision} onTool={openTool} onCountry={()=>scope&&openCountry(scope)} onClear={()=>go("services")}/>}
    {displayedPage==="profile"&&route.kind==="home"&&<V6Profile countries={countries} language={lang} theme={theme} onTheme={v=>{setTheme(v);localStorage.setItem("wv-v6-theme",v)}} onLanguage={toggleLang} onTool={openTool} watched={watchlist} onCountry={openCountry}/>}
    <Suspense fallback={<p className="wv6-loading">{label("Chargement…","Loading…")}</p>}>
     {activeCountry&&<CountryDrawer key={route.iso3+section} open onClose={()=>go("home")} selectedCountryIso3={route.iso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} watched={isWatched(route.iso3)} onToggleWatch={()=>toggle(route.iso3)} initialSection={section} onOpenVision={openVision} onVisionAction={openAction}/>}
