@@ -71,6 +71,7 @@ function isoToFlag(iso2: string | null): string {
 }
 
 interface Props {
+  initialIso3?: string;
   countries: CountrySummary[];
   onOpenCountry: (iso3: string) => void;
   onClose: () => void;

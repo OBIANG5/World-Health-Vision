@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
+@font-face{font-family:Geist;src:url('/fonts/Geist-Variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;}
 html,body,#root{font-family:Geist,-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#101010;color:#f5f5f5;letter-spacing:-.01em}body :is(button,input,select,textarea){font-family:inherit}
 .whv-page.wv6{--bg:#101010;--surface:#1b1b1b;--fg:#f5f5f5;--muted:#a3a3a3;--line:#333;--accent:#1888e5;--dock:#292929;--selected:#4c4c4c;background:var(--bg)!important;color:var(--fg)!important;height:100dvh;width:100%;overflow:hidden}
 .whv-page.wv6.light{--bg:#fafafa;--surface:#ededed;--fg:#171717;--muted:#626262;--line:#dadada;--dock:#e8e8e8;--selected:#fff;color-scheme:light}
