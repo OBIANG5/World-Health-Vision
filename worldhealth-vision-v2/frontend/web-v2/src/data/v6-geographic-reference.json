@@ -1,0 +1,1258 @@
+{
+  "DZ": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "DZD"
+  },
+  "EG": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "EGP"
+  },
+  "EH": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "MAD"
+  },
+  "LY": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "LYD"
+  },
+  "MA": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "MAD"
+  },
+  "SD": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "SDG"
+  },
+  "TN": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "TND"
+  },
+  "EA": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "EUR"
+  },
+  "IC": {
+    "continent": "002",
+    "subregion": "015",
+    "currency": "EUR"
+  },
+  "BF": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "BJ": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "CI": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "CV": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "CVE"
+  },
+  "GH": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "GHS"
+  },
+  "GM": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "GMD"
+  },
+  "GN": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "GNF"
+  },
+  "GW": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "LR": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "LRD"
+  },
+  "ML": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "MR": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "MRU"
+  },
+  "NE": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "NG": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "NGN"
+  },
+  "SH": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "SHP"
+  },
+  "SL": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "SLE"
+  },
+  "SN": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "TG": {
+    "continent": "002",
+    "subregion": "011",
+    "currency": "XOF"
+  },
+  "AO": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "AOA"
+  },
+  "CD": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "CDF"
+  },
+  "CF": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "XAF"
+  },
+  "CG": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "XAF"
+  },
+  "CM": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "XAF"
+  },
+  "GA": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "XAF"
+  },
+  "GQ": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "XAF"
+  },
+  "ST": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "STN"
+  },
+  "TD": {
+    "continent": "002",
+    "subregion": "017",
+    "currency": "XAF"
+  },
+  "BI": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "BIF"
+  },
+  "DJ": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "DJF"
+  },
+  "ER": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "ERN"
+  },
+  "ET": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "ETB"
+  },
+  "IO": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "USD"
+  },
+  "KE": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "KES"
+  },
+  "KM": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "KMF"
+  },
+  "MG": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "MGA"
+  },
+  "MU": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "MUR"
+  },
+  "MW": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "MWK"
+  },
+  "MZ": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "MZN"
+  },
+  "RE": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "EUR"
+  },
+  "RW": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "RWF"
+  },
+  "SC": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "SCR"
+  },
+  "SO": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "SOS"
+  },
+  "SS": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "SSP"
+  },
+  "TF": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "EUR"
+  },
+  "TZ": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "TZS"
+  },
+  "UG": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "UGX"
+  },
+  "YT": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "EUR"
+  },
+  "ZM": {
+    "continent": "002",
+    "subregion": "014",
+    "currency": "ZMW"
+  },
+  "ZW": {
+    "continent": "002",
+    "subregion": "014"
+  },
+  "BW": {
+    "continent": "002",
+    "subregion": "018",
+    "currency": "BWP"
+  },
+  "LS": {
+    "continent": "002",
+    "subregion": "018"
+  },
+  "NA": {
+    "continent": "002",
+    "subregion": "018"
+  },
+  "SZ": {
+    "continent": "002",
+    "subregion": "018",
+    "currency": "SZL"
+  },
+  "ZA": {
+    "continent": "002",
+    "subregion": "018",
+    "currency": "ZAR"
+  },
+  "BM": {
+    "continent": "019",
+    "subregion": "021",
+    "currency": "BMD"
+  },
+  "CA": {
+    "continent": "019",
+    "subregion": "021",
+    "currency": "CAD"
+  },
+  "GL": {
+    "continent": "019",
+    "subregion": "021",
+    "currency": "DKK"
+  },
+  "PM": {
+    "continent": "019",
+    "subregion": "021",
+    "currency": "EUR"
+  },
+  "US": {
+    "continent": "019",
+    "subregion": "021",
+    "currency": "USD"
+  },
+  "BZ": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "BZD"
+  },
+  "CR": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "CRC"
+  },
+  "GT": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "GTQ"
+  },
+  "HN": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "HNL"
+  },
+  "MX": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "MXN"
+  },
+  "NI": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "NIO"
+  },
+  "PA": {
+    "continent": "019",
+    "subregion": "013"
+  },
+  "SV": {
+    "continent": "019",
+    "subregion": "013",
+    "currency": "USD"
+  },
+  "AG": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "AI": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "AW": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "AWG"
+  },
+  "BB": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "BBD"
+  },
+  "BL": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "EUR"
+  },
+  "BQ": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "USD"
+  },
+  "BS": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "BSD"
+  },
+  "CU": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "CUP"
+  },
+  "CW": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCG"
+  },
+  "DM": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "DO": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "DOP"
+  },
+  "GD": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "GP": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "EUR"
+  },
+  "HT": {
+    "continent": "019",
+    "subregion": "029"
+  },
+  "JM": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "JMD"
+  },
+  "KN": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "KY": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "KYD"
+  },
+  "LC": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "MF": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "EUR"
+  },
+  "MQ": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "EUR"
+  },
+  "MS": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "PR": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "USD"
+  },
+  "SX": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCG"
+  },
+  "TC": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "USD"
+  },
+  "TT": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "TTD"
+  },
+  "VC": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "XCD"
+  },
+  "VG": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "USD"
+  },
+  "VI": {
+    "continent": "019",
+    "subregion": "029",
+    "currency": "USD"
+  },
+  "AR": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "ARS"
+  },
+  "BO": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "BOB"
+  },
+  "BR": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "BRL"
+  },
+  "BV": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "NOK"
+  },
+  "CL": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "CLP"
+  },
+  "CO": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "COP"
+  },
+  "EC": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "USD"
+  },
+  "FK": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "FKP"
+  },
+  "GF": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "EUR"
+  },
+  "GS": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "GBP"
+  },
+  "GY": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "GYD"
+  },
+  "PE": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "PEN"
+  },
+  "PY": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "PYG"
+  },
+  "SR": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "SRD"
+  },
+  "UY": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "UYU"
+  },
+  "VE": {
+    "continent": "019",
+    "subregion": "005",
+    "currency": "VES"
+  },
+  "AE": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "AED"
+  },
+  "AM": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "AMD"
+  },
+  "AZ": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "AZN"
+  },
+  "BH": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "BHD"
+  },
+  "CY": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "EUR"
+  },
+  "GE": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "GEL"
+  },
+  "IL": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "ILS"
+  },
+  "IQ": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "IQD"
+  },
+  "JO": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "JOD"
+  },
+  "KW": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "KWD"
+  },
+  "LB": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "LBP"
+  },
+  "OM": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "OMR"
+  },
+  "PS": {
+    "continent": "142",
+    "subregion": "145"
+  },
+  "QA": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "QAR"
+  },
+  "SA": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "SAR"
+  },
+  "SY": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "SYP"
+  },
+  "TR": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "TRY"
+  },
+  "YE": {
+    "continent": "142",
+    "subregion": "145",
+    "currency": "YER"
+  },
+  "TM": {
+    "continent": "142",
+    "subregion": "143",
+    "currency": "TMT"
+  },
+  "TJ": {
+    "continent": "142",
+    "subregion": "143",
+    "currency": "TJS"
+  },
+  "KG": {
+    "continent": "142",
+    "subregion": "143",
+    "currency": "KGS"
+  },
+  "KZ": {
+    "continent": "142",
+    "subregion": "143",
+    "currency": "KZT"
+  },
+  "UZ": {
+    "continent": "142",
+    "subregion": "143",
+    "currency": "UZS"
+  },
+  "CN": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "CNY"
+  },
+  "HK": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "HKD"
+  },
+  "JP": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "JPY"
+  },
+  "KP": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "KPW"
+  },
+  "KR": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "KRW"
+  },
+  "MN": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "MNT"
+  },
+  "MO": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "MOP"
+  },
+  "TW": {
+    "continent": "142",
+    "subregion": "030",
+    "currency": "TWD"
+  },
+  "AF": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "AFN"
+  },
+  "BD": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "BDT"
+  },
+  "BT": {
+    "continent": "142",
+    "subregion": "034"
+  },
+  "IN": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "INR"
+  },
+  "IR": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "IRR"
+  },
+  "LK": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "LKR"
+  },
+  "MV": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "MVR"
+  },
+  "NP": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "NPR"
+  },
+  "PK": {
+    "continent": "142",
+    "subregion": "034",
+    "currency": "PKR"
+  },
+  "BN": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "BND"
+  },
+  "ID": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "IDR"
+  },
+  "KH": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "KHR"
+  },
+  "LA": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "LAK"
+  },
+  "MM": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "MMK"
+  },
+  "MY": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "MYR"
+  },
+  "PH": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "PHP"
+  },
+  "SG": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "SGD"
+  },
+  "TH": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "THB"
+  },
+  "TL": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "USD"
+  },
+  "VN": {
+    "continent": "142",
+    "subregion": "035",
+    "currency": "VND"
+  },
+  "GG": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "GBP"
+  },
+  "IM": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "GBP"
+  },
+  "JE": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "GBP"
+  },
+  "AX": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "EUR"
+  },
+  "DK": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "DKK"
+  },
+  "EE": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "EUR"
+  },
+  "FI": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "EUR"
+  },
+  "FO": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "DKK"
+  },
+  "GB": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "GBP"
+  },
+  "IE": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "EUR"
+  },
+  "IS": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "ISK"
+  },
+  "LT": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "EUR"
+  },
+  "LV": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "EUR"
+  },
+  "NO": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "NOK"
+  },
+  "SE": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "SEK"
+  },
+  "SJ": {
+    "continent": "150",
+    "subregion": "154",
+    "currency": "NOK"
+  },
+  "CQ": {
+    "continent": "150",
+    "subregion": "154"
+  },
+  "AT": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "BE": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "CH": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "CHF"
+  },
+  "DE": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "FR": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "LI": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "CHF"
+  },
+  "LU": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "MC": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "NL": {
+    "continent": "150",
+    "subregion": "155",
+    "currency": "EUR"
+  },
+  "BG": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "EUR"
+  },
+  "BY": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "BYN"
+  },
+  "CZ": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "CZK"
+  },
+  "HU": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "HUF"
+  },
+  "MD": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "MDL"
+  },
+  "PL": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "PLN"
+  },
+  "RO": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "RON"
+  },
+  "RU": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "RUB"
+  },
+  "SK": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "EUR"
+  },
+  "UA": {
+    "continent": "150",
+    "subregion": "151",
+    "currency": "UAH"
+  },
+  "AD": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "AL": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "ALL"
+  },
+  "BA": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "BAM"
+  },
+  "ES": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "GI": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "GIP"
+  },
+  "GR": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "HR": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "IT": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "ME": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "MK": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "MKD"
+  },
+  "MT": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "RS": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "RSD"
+  },
+  "PT": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "SI": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "SM": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "VA": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "XK": {
+    "continent": "150",
+    "subregion": "039",
+    "currency": "EUR"
+  },
+  "AU": {
+    "continent": "009",
+    "subregion": "053",
+    "currency": "AUD"
+  },
+  "CC": {
+    "continent": "009",
+    "subregion": "053",
+    "currency": "AUD"
+  },
+  "CX": {
+    "continent": "009",
+    "subregion": "053",
+    "currency": "AUD"
+  },
+  "HM": {
+    "continent": "009",
+    "subregion": "053",
+    "currency": "AUD"
+  },
+  "NF": {
+    "continent": "009",
+    "subregion": "053",
+    "currency": "AUD"
+  },
+  "NZ": {
+    "continent": "009",
+    "subregion": "053",
+    "currency": "NZD"
+  },
+  "FJ": {
+    "continent": "009",
+    "subregion": "054",
+    "currency": "FJD"
+  },
+  "NC": {
+    "continent": "009",
+    "subregion": "054",
+    "currency": "XPF"
+  },
+  "PG": {
+    "continent": "009",
+    "subregion": "054",
+    "currency": "PGK"
+  },
+  "SB": {
+    "continent": "009",
+    "subregion": "054",
+    "currency": "SBD"
+  },
+  "VU": {
+    "continent": "009",
+    "subregion": "054",
+    "currency": "VUV"
+  },
+  "FM": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "USD"
+  },
+  "GU": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "USD"
+  },
+  "KI": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "AUD"
+  },
+  "MH": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "USD"
+  },
+  "MP": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "USD"
+  },
+  "NR": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "AUD"
+  },
+  "PW": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "USD"
+  },
+  "UM": {
+    "continent": "009",
+    "subregion": "057",
+    "currency": "USD"
+  },
+  "AS": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "USD"
+  },
+  "CK": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "NZD"
+  },
+  "NU": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "NZD"
+  },
+  "PF": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "XPF"
+  },
+  "PN": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "NZD"
+  },
+  "TK": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "NZD"
+  },
+  "TO": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "TOP"
+  },
+  "TV": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "AUD"
+  },
+  "WF": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "XPF"
+  },
+  "WS": {
+    "continent": "009",
+    "subregion": "061",
+    "currency": "WST"
+  },
+  "QO": {
+    "continent": "009",
+    "subregion": "009"
+  }
+}

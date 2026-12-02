@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FeatureCollection, Feature, Geometry } from "geojson";
 import type { CountrySummary } from "../../api/types";
+import {geoEntry,geoName} from "../../catalog/v6Geography";
 import { WorldIcon } from "../ui/WorldIcon";
 
 type MapStatus =
@@ -225,7 +226,7 @@ export default function CountryGeographicHero({
       <dl>
         {country?.capitalCity&&<div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country.capitalCity}</dd></div>}
         {country?.currencyCode&&<div><dt>{fr?"Monnaie":"Currency"}</dt><dd>{country.currencyCode}</dd></div>}
-      {(country?.subregionName??country?.regionName)&&<div><dt>{fr?"Région":"Region"}</dt><dd>{country?.subregionName??country?.regionName}</dd></div>}</dl>
+      {country&&<div><dt>{fr?"Région":"Region"}</dt><dd>{geoEntry(country)?geoName(geoEntry(country)!.subregion,language):country.subregionName??country.regionName??"—"}</dd></div>}</dl>
       <div className="wv3-country-key-actions">
         <button type="button" onClick={onCompare}><WorldIcon name="scale" size={17}/>{fr?"Comparer":"Compare"}</button>
         

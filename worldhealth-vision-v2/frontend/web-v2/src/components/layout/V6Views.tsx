@@ -1,4 +1,5 @@
 import {useState,type ReactNode} from "react";
+import {geoEntry,geoName,geoMembers,geoSubregions} from "../../catalog/v6Geography";
 import type {CountrySummary} from "../../api/types";
 import {WorldIcon,type WorldIconName} from "../ui/WorldIcon";
 import {useUserProfile,PRIORITY_LABEL,SITUATION_LABEL,type UserPriorities,type UserSituation} from "../../context/UserProfileContext";
@@ -6,22 +7,20 @@ import {VISION_PRODUCTS,type VisionId} from "../../product/visionProducts";
 export type ToolKey="sources"|"favorites"|"currency"|"travel"|"radar"|"purchasing"|"realestate"|"score"|"retirement"|"advisor"|"alerts"|"compare";
 type Lang="fr"|"en";
 const flag=(c:CountrySummary)=>c.iso2&&/^[A-Z]{2}$/i.test(c.iso2)?String.fromCodePoint(...c.iso2.toUpperCase().split("").map(x=>127397+x.charCodeAt(0))):"";
-const zones:[string,string,number,number,string[]][]=[
-["Monde","World",12,8,[]],["Afrique","Africa",19,3,["AFR","AFRICA","Afrique","Africa"]],["Europe","Europe",15,48,["EUR","EUROPE","Europe"]],["Asie","Asia",95,34,["ASI","ASIA","Asia","Asie"]],["Amériques","Americas",-85,12,["AME","AMERICAS","Amériques","Americas"]],["Océanie","Oceania",141,-25,["OCE","OCEANIA","Oceania","Océanie"]]];
+const zones:[string,string,number,number,string[]][]=[["Monde","World",12,8,[]],["Afrique","Africa",19,3,["002"]],["Europe","Europe",15,48,["150"]],["Asie","Asia",95,34,["142"]],["Amérique du Nord","North America",-100,36,["021","013","029"]],["Amérique du Sud","South America",-61,-14,["005"]],["Océanie","Oceania",141,-25,["009"]]];
 const R=({icon,title,sub,click,color}:{icon:WorldIconName;title:string;sub?:string;click:()=>void;color?:string})=><button className="wv6-row" onClick={click}><WorldIcon name={icon} size={24} style={{color}}/><span>{title}{sub&&<small>{sub}</small>}</span><WorldIcon name="arrow" size={17}/></button>;
 export function V6Home({countries,language,onCountry,onRegion,globe,setFocus,onSearch,onTool}:{countries:CountrySummary[];language:Lang;onCountry:(id:string)=>void;onRegion:(code:string)=>void;globe:ReactNode;focus:[number,number];setFocus:(p:[number,number])=>void;onSearch:()=>void;onTool:(t:ToolKey)=>void}){
  const fr=language==="fr",[zone,setZone]=useState(0),[q,setQ]=useState(""),[expanded,setExpanded]=useState(false);
- const regions=Array.from(new Map(countries.filter(c=>c.regionCode&&c.regionName).map(c=>[c.regionCode!,c.regionName!])).entries());
- const matchRegion=(c:CountrySummary)=>{if(zone===0)return true;const n=(c.regionName??"")+" "+(c.subregionName??"");return (zone===1?/afriqu|africa/i:zone===2?/europ/i:zone===3?/asie|asia/i:zone===4?/amériqu|america|carib/i:/océanie|oceania|pacific/i).test(n)};
+ const matchRegion=(c:CountrySummary)=>zone===0||zones[zone][4].some(code=>geoEntry(c)?.continent===code||geoEntry(c)?.subregion===code);
  const items=countries.filter(c=>c.active&&!c.aggregate&&(q?c.displayName.toLowerCase().includes(q.toLowerCase())||c.iso3.toLowerCase().includes(q.toLowerCase()):matchRegion(c)));
- const subregions=Array.from(new Map(countries.filter(c=>matchRegion(c)&&c.subregionCode&&c.subregionName).map(c=>[c.subregionCode!,c.subregionName!])).entries());
+ const subregions=[...new Set(countries.filter(matchRegion).map(c=>geoEntry(c)?.subregion).filter((x):x is string=>!!x))];
  return <section className="wv6-home"><h1>{fr?"Explorer le monde.":"Explore the world."}</h1><label className="wv6-search"><WorldIcon name="search"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder={fr?"Rechercher un pays, une région…":"Find a country or region…"}/><button className="wv6-icon-btn" onClick={onSearch} aria-label="Recherche avancée">↗</button></label>{q&&<div className="wv6-search-results">{items.slice(0,12).map(c=><button className="wv6-row" key={c.iso3} onClick={()=>onCountry(c.iso3)}><span>{flag(c)} {c.displayName}</span><WorldIcon name="arrow"/></button>)}</div>}
  <div className="wv6-chips">{zones.map((z,i)=><button key={z[0]} aria-pressed={zone===i} onClick={()=>{setZone(i);setFocus([z[2],z[3]]);setExpanded(i>0);}}>{z[fr?0:1]}</button>)}</div>
  <div className="wv6-earth">{globe}</div><small className="wv6-muted">NASA · {fr?"Imagerie d’archive, frontières interactives":"Archive imagery, interactive borders"}</small>
  <div className="wv6-section-title"><h2>{zones[zone][fr?0:1]} {zone?"Vision":""}</h2><button className="wv6-text-btn" onClick={()=>setExpanded(!expanded)}>{expanded?(fr?"Réduire":"Collapse"):(fr?"Explorer les pays":"Explore countries")}</button></div>
- {zone>0&&<div className="wv6-chips">{regions.filter(([code,name])=>zones[zone][4].includes(code)||zones[zone][4].includes(name)||countries.some(c=>c.regionCode===code&&matchRegion(c))).map(([code,name])=><button key={code} onClick={()=>onRegion(code)}>{name} Vision ↗</button>)}</div>}
- {zone>0&&<div className="wv6-chips">{subregions.map(([code,name])=><button key={code} onClick={()=>onRegion(code)}>{name} ↗</button>)}</div>}
- {(expanded?items:items.slice(0,3)).map(c=><button key={c.iso3} className="wv6-row" onClick={()=>onCountry(c.iso3)}><span className="wv6-flag">{flag(c)}</span><span>{c.displayName}<small>{c.subregionName??c.regionName}</small></span><WorldIcon name="arrow"/></button>)}
+ {zone>0&&<div className="wv6-chips"><button onClick={()=>onRegion(zones[zone][4].length===1?zones[zone][4][0]:"NORTH-AMERICA")}>{zones[zone][fr?0:1]} Vision ↗</button></div>}
+ {zone>0&&<div className="wv6-chips">{subregions.map(code=><button key={code} onClick={()=>onRegion(code)}>{geoName(code,language)} ↗</button>)}</div>}
+ {(expanded?items:items.slice(0,3)).map(c=><button key={c.iso3} className="wv6-row" onClick={()=>onCountry(c.iso3)}><span className="wv6-flag">{flag(c)}</span><span>{c.displayName}<small>{geoEntry(c)?geoName(geoEntry(c)!.subregion,language):c.regionName}</small></span><WorldIcon name="arrow"/></button>)}
  <details className="wv6-details"><summary>{fr?"Outils du quotidien":"Everyday tools"}</summary><R icon="bars" title={fr?"Comparer des pays":"Compare countries"} click={()=>onTool("compare")}/><R icon="wallet" title={fr?"Convertir une devise":"Convert currency"} click={()=>onTool("currency")}/><R icon="plane" title={fr?"Préparer un voyage":"Plan travel"} click={()=>onTool("travel")}/></details></section>
 }
 const catalog:Record<VisionId,{group:string;icon:WorldIconName;color:string;items:[string,ToolKey|null][]}>={
@@ -50,4 +49,10 @@ export function V6Profile({countries,language,theme,onTheme,onLanguage,onTool,wa
  {part==="follow"&&countries.filter(c=>watched.has(c.iso3)).map(c=><R key={c.iso3} icon="globe" title={flag(c)+" "+c.displayName} click={()=>onCountry(c.iso3)}/>)}
  {!rows.some(r=>r[0]===part)&&part!=="follow"&&<><p className="wv6-muted">Les suivis automatiques sont en préparation.</p><R icon="bell" title="Alertes existantes" click={()=>onTool("alerts")}/></>}
  <button className="wv6-primary" onClick={()=>setPart("")}>Terminé</button></>}</section>
+}
+
+export function V6Region({code,countries,language,onCountry,onRegion,onBack,onStats,globe}:{code:string;countries:CountrySummary[];language:Lang;onCountry:(id:string)=>void;onRegion:(code:string)=>void;onBack:()=>void;onStats:()=>void;globe:ReactNode}){
+ const fr=language==="fr",north=code==="NORTH-AMERICA",members=north?countries.filter(c=>["021","013","029"].includes(geoEntry(c)?.subregion??"")):geoMembers(countries,code),sub=north?["021","013","029"]:geoSubregions(countries,code);
+ const title=north?(fr?"Amérique du Nord":"North America"):geoName(code,language);
+ return <section className="wv6-content"><button className="wv6-text-btn" onClick={onBack}>‹ {fr?"Explorer":"Explore"}</button><h1>{title} Vision</h1><p className="wv6-muted">{members.length} {fr?"territoires du catalogue":"catalog territories"} · Unicode CLDR</p><div className="wv6-earth">{globe}</div>{sub.length>0&&<><h2>{fr?"Sous-régions":"Subregions"}</h2>{sub.map(s=><R key={s} icon="map" title={geoName(s,language)+" Vision"} click={()=>onRegion(s)}/>)}</>}<h2>{fr?"Pays et territoires":"Countries and territories"}</h2>{members.map(c=><R key={c.iso3} icon="globe" title={flag(c)+" "+c.displayName} sub={c.capitalCity??undefined} click={()=>onCountry(c.iso3)}/>)}<h2>{fr?"Données et tendances":"Data and trends"}</h2><p className="wv6-muted">{fr?"La composition géographique CLDR est distincte des régions statistiques du backend. Aucun agrégat n’est inventé.":"CLDR geographic membership is distinct from backend statistical regions. No aggregate is fabricated."}</p><R icon="bars" title={fr?"Ouvrir les régions statistiques":"Open statistical regions"} click={onStats}/></section>
 }
