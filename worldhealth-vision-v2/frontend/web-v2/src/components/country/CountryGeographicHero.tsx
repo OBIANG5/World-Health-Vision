@@ -129,7 +129,7 @@ function EarthCountryImage({viewport}: {viewport:MapViewport}){
 }
 
 export default function CountryGeographicHero({
-  iso3,country,language,onCompare,onNews,onFollow,followed,
+  iso3,country,language,onCompare,onFollow,followed,
 }:{
   iso3:string;country:CountrySummary|null;language:"fr"|"en";
   onCompare:()=>void;onNews:()=>void;onFollow?:()=>void;followed?:boolean;
@@ -184,13 +184,13 @@ export default function CountryGeographicHero({
           </g>
           <g className="wv4-country-border-focus">
             {viewport.selected.map((d,i)=><path key={i} d={d}
-              fill="url(#wv4-foreground)" fillRule="evenodd"
-              stroke="#24f5d5" strokeWidth="2.8"
+              fill="rgba(255,255,255,.07)" fillRule="evenodd"
+              stroke="#f0f0f0" strokeWidth="2.8"
               vectorEffect="non-scaling-stroke"/>)}
           </g>
           <g className="wv4-country-border-glow" pointerEvents="none">
             {viewport.selected.map((d,i)=><path key={i} d={d}
-              fill="none" stroke="#37effb" strokeOpacity=".6"
+              fill="none" stroke="#ffffff" strokeOpacity="0"
               filter="url(#wv4-country-glow)" strokeWidth="9"
               vectorEffect="non-scaling-stroke"/>)}
           </g>
@@ -198,7 +198,7 @@ export default function CountryGeographicHero({
             r="4" fill="#efffff" stroke="#03bed1" strokeWidth="2" opacity=".75"/>
         </svg>
         <span className="wv4-country-map-name" aria-hidden="true">{display.toLocaleUpperCase(language)}</span>
-        <span className="wv4-map-scanline" aria-hidden="true"/>
+        
       </div>:<div className="wv3-map-unavailable" role="status">
         <WorldIcon name="map" size={34}/>
         <strong>{map.kind==="loading"?(fr?"Chargement du pays…":"Loading country…"):
@@ -220,15 +220,15 @@ export default function CountryGeographicHero({
     </div>
     <div className="wv3-country-identity wv4-country-identity">
       <span className="wv3-eyebrow">{fr?"EXPLORER LE PAYS":"EXPLORE COUNTRY"} <span aria-hidden="true">/</span> {iso3}</span>
-      <h2>{display}</h2>
+      <h2>{display} Vision</h2>
       <p className="wv4-country-region">{country?.regionName??(fr?"Territoire à découvrir":"Explore this territory")}</p>
       <dl>
         {country?.capitalCity&&<div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country.capitalCity}</dd></div>}
         {country?.currencyCode&&<div><dt>{fr?"Monnaie":"Currency"}</dt><dd>{country.currencyCode}</dd></div>}
-      </dl>
+      {(country?.subregionName??country?.regionName)&&<div><dt>{fr?"Région":"Region"}</dt><dd>{country?.subregionName??country?.regionName}</dd></div>}</dl>
       <div className="wv3-country-key-actions">
         <button type="button" onClick={onCompare}><WorldIcon name="scale" size={17}/>{fr?"Comparer":"Compare"}</button>
-        <button type="button" onClick={onNews}><WorldIcon name="book" size={17}/>{fr?"Actualités":"News"}</button>
+        
         {onFollow&&<button type="button" onClick={onFollow} aria-pressed={!!followed}>
           <WorldIcon name="star" size={17}/>{followed?(fr?"Pays suivi":"Following"):(fr?"Suivre":"Follow")}
         </button>}

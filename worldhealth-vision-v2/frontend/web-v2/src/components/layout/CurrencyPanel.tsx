@@ -47,12 +47,12 @@ const ALL_SELECTABLE = Object.keys(CURRENCY_META);
 
 // ── composant ────────────────────────────────────────────────────────────────
 
-type Props = { onClose: () => void };
+type Props = { onClose: () => void; initialCurrency?:string };
 
-export default function CurrencyPanel({ onClose }: Props) {
+export default function CurrencyPanel({ onClose,initialCurrency }: Props) {
   const lang = useLang();
   const [amount, setAmount] = useState<number>(1000);
-  const [baseCur, setBaseCur] = useState("EUR");
+  const [baseCur, setBaseCur] = useState(initialCurrency??"EUR");
   const [histTarget, setHistTarget] = useState("USD");
   const [showHistory, setShowHistory] = useState(false);
 

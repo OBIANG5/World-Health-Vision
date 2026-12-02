@@ -377,15 +377,16 @@ async function downloadRegionPdf(
 // ---------- export principal ----------
 
 type RegionDrawerProps = {
+  initialCode?: string;
   open: boolean;
   onClose: () => void;
   countries: CountrySummary[];
   onOpenCountry: (iso3: string) => void;
 };
 
-export default function RegionDrawer({ open, onClose, countries, onOpenCountry }: RegionDrawerProps) {
+export default function RegionDrawer({ open, onClose, countries, onOpenCountry, initialCode }: RegionDrawerProps) {
   const [fullscreen, setFullscreen] = useState(false);
-  const [showMemberCountries, setShowMemberCountries] = useState(false);
+  const [showMemberCountries, setShowMemberCountries] = useState(true);
   const [expandedLens, setExpandedLens] = useState<string | null>(null);
 
   const { regions: allRegions, loading: regionsLoading, error: regionsError } = useRegions();
@@ -395,7 +396,7 @@ export default function RegionDrawer({ open, onClose, countries, onOpenCountry }
   );
 
   const defaultCode = regions[0]?.code ?? "";
-  const [selectedCode, setSelectedCode] = useState<string>("");
+  const [selectedCode, setSelectedCode] = useState<string>(initialCode??"");
   const activeCode = selectedCode || defaultCode;
   const memberCountries = useMemo(() => (
     countries
@@ -416,6 +417,7 @@ export default function RegionDrawer({ open, onClose, countries, onOpenCountry }
   const regionLabel =
     economicSnapshot?.region.displayName ??
     activeRegion?.displayName ??
+    countries.find(c=>c.subregionCode===activeCode)?.subregionName ?? countries.find(c=>c.regionCode===activeCode)?.regionName ??
     "Fiche régionale";
 
   const regionSubtitle = [
@@ -455,7 +457,7 @@ export default function RegionDrawer({ open, onClose, countries, onOpenCountry }
         <div className="country-hero">
           <span className="country-hero-flag" aria-hidden="true"><WorldIcon name={regionIcon} size={27}/></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 className="country-drawer-title">{regionLabel}</h2>
+            <h2 className="country-drawer-title">{regionLabel} Vision</h2>
             {regionSubtitle && (
               <p className="country-drawer-subtitle">{regionSubtitle}</p>
             )}

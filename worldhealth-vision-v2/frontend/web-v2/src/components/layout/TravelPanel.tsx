@@ -8,9 +8,9 @@ import { useLang } from "../../context/LanguageContext";
 import {WorldIcon} from "../ui/WorldIcon";
 import "../../styles/travel.css";
 
-type Props = { onClose: () => void };
+type Props = { onClose: () => void;countryName?:string };
 
-export default function TravelPanel({ onClose }: Props) {
+export default function TravelPanel({ onClose,countryName }: Props) {
   const fr = useLang() === "fr";
 
   return (
@@ -20,7 +20,7 @@ export default function TravelPanel({ onClose }: Props) {
           <span className="tv-header-icon">✈</span>
           <div>
             <h2 className="tv-header-title">{fr ? "Voyage & Tourisme" : "Travel & Tourism"}</h2>
-            <p className="tv-header-sub">{fr ? "Bientôt disponible" : "Coming soon"}</p>
+            <p className="tv-header-sub">{countryName?countryName+" · ":""}{fr ? "Bientôt disponible" : "Coming soon"}</p>
           </div>
         </div>
         <button type="button" className="tv-close-btn" onClick={onClose} aria-label="Fermer">✕</button>

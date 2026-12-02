@@ -90,7 +90,7 @@ function CandidateTile({ item, lang, selected, onToggle, disabled }: {
  * scraping, no click interception and no automatic editorial publication.
  * This is LIVE discovery only if a real GDELT request succeeds.
  */
-export default function GlobalRadarPanel({ onClose }: { onClose: () => void }) {
+export default function GlobalRadarPanel({ onClose, initialSubject="" }: { onClose: () => void; initialSubject?:string }) {
   const lang = useLang();
   const panelRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -98,7 +98,7 @@ export default function GlobalRadarPanel({ onClose }: { onClose: () => void }) {
   const inFlight = useRef<AbortController | null>(null);
   const lastAttempt = useRef(0);
   const requestGeneration = useRef(0);
-  const [query, setQuery] = useState<RadarSearch>(initialQuery);
+  const [query, setQuery] = useState<RadarSearch>({...initialQuery,subject:initialSubject});
   const [lastSubmittedQuery, setLastSubmittedQuery] = useState<RadarSearch | null>(null);
   const [result, setResult] = useState<RadarResult | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);

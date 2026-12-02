@@ -94,16 +94,17 @@ function usePriceLevel(iso3: string | null): PriceLevelState {
 // ---------- composant principal ----------
 
 type Props = {
+  initialIso3?: string;
   countries: CountrySummary[];
   onClose: () => void;
 };
 
-export default function PurchasingPowerPanel({ countries, onClose }: Props) {
+export default function PurchasingPowerPanel({ countries, onClose, initialIso3 }: Props) {
   const lang = useLang();
   const { profile } = useUserProfile();
 
   const [amount, setAmount] = useState(profile.monthlyBudgetEur.toString());
-  const [destIso3, setDestIso3] = useState("");
+  const [destIso3, setDestIso3] = useState(initialIso3??"");
   const [searchDest, setSearchDest] = useState("");
 
   const homeIso3 = profile.homeIso3;

@@ -17,7 +17,7 @@ type Pose={lon:number;lat:number;zoom:number};
 type Vec=[number,number,number];
 type Pt={x:number;y:number;z:number};
 type Ring=number[][];
-type Props={countriesMap:Map<string,CountrySummary>;selectedCountryIso3:string;onCountryClick:(iso3:string)=>void};
+type Props={focus?:[number,number];countriesMap:Map<string,CountrySummary>;selectedCountryIso3:string;onCountryClick:(iso3:string)=>void};
 // Biome-inspired color palette, visual presentation only (not country indicators).
 const palette:Record<string,string>={
  "Europe & Central Asia":"#68aa32","Sub-Saharan Africa":"#269149",
@@ -114,28 +114,6 @@ function paintRing(ctx:CanvasRenderingContext2D,ring:Ring,pose:Pose,cx:number,cy
   prev=p;
  }
 }
-function drawEye(ctx:CanvasRenderingContext2D,cx:number,cy:number,r:number){
-  // Two open arcs close to the actual Earth, not a cropped neon iris.
-  const left=cx-r*1.28,right=cx+r*1.28;
-  const curve=(upper:boolean,offset=0)=>{
-    const side=upper?-1:1;
-    ctx.beginPath();ctx.moveTo(left,cy+side*(r*.105+offset));
-    ctx.bezierCurveTo(cx-r*.78,cy+side*(r*1.50+offset),
-                      cx+r*.78,cy+side*(r*1.50+offset),right,cy+side*(r*.105+offset));
-  };
-  ctx.save();ctx.lineCap="round";
-  for(const upper of [true,false]){
-    curve(upper);
-    ctx.shadowColor="rgba(20,150,194,.24)";
-    ctx.shadowBlur=Math.max(5,r*.045);
-    ctx.strokeStyle="#0878ad";
-    ctx.lineWidth=Math.max(5,r*.07);ctx.stroke();
-    curve(upper,r*.023);ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(242,254,255,.94)";
-    ctx.lineWidth=Math.max(1.8,r*.014);ctx.stroke();
-  }
-  ctx.restore();
-}
 function landColor(region:string,latitude:number,longitude:number){
  // Broad geographical/climatic impression, deliberately not a measured metric.
  const africa=longitude>-19&&longitude<53&&latitude>-37&&latitude<38;
@@ -152,30 +130,8 @@ function landColor(region:string,latitude:number,longitude:number){
 }
 function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:FeatureCollection|null,selected:string,hover:string|null,countries:Map<string,CountrySummary>,textureCanvas:HTMLCanvasElement|null){
  ctx.clearRect(0,0,w,h);
- const cx=w/2,cy=h*.51,r=Math.min(w*.36,h*.41)*pose.zoom;
- // Behind the eye: clean midnight space as on the reference artwork.
- // Feather the space into the app; a solid rectangular background was
- // visibly separating the interactive Earth from World-Vision on desktop.
- const sky=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,Math.max(w,h)*.67);
- sky.addColorStop(0,"rgba(11,49,86,.63)");
- sky.addColorStop(.64,"rgba(4,27,56,.22)");
- sky.addColorStop(1,"rgba(3,13,32,0)");
- ctx.fillStyle=sky;ctx.beginPath();
- ctx.arc(cx,cy,Math.max(w,h)*.67,0,Math.PI*2);ctx.fill();
- for(let i=0;i<16;i++){
-  const x=((i*7907+421)%997)/997*w,y=((i*541+153)%991)/991*h;
-  const distance=Math.hypot(x-cx,y-cy);
-  if(distance<r*1.18)continue;
-  const opacity=.18+(i%7)*.075;
-  ctx.fillStyle="rgba(218,246,255,"+opacity+")";
-  ctx.beginPath();ctx.arc(x,y,i%31===0?1.12:.49,0,Math.PI*2);ctx.fill();
- }
- drawEye(ctx,cx,cy,r);
- const aura=ctx.createRadialGradient(cx,cy,r*.76,cx,cy,r*1.19);
- aura.addColorStop(0,"rgba(0,145,185,.16)");
- aura.addColorStop(.72,"rgba(0,130,175,.08)");
- aura.addColorStop(1,"rgba(0,204,255,0)");
- ctx.fillStyle=aura;ctx.beginPath();ctx.arc(cx,cy,r*1.21,0,Math.PI*2);ctx.fill();
+ const cx=w/2,cy=h*.51,r=Math.min(w*.46,h*.46)*pose.zoom;
+ 
  const sea=ctx.createRadialGradient(cx-r*.33,cy-r*.36,r*.08,cx+r*.12,cy+r*.06,r*1.15);
  sea.addColorStop(0,"#168de6");sea.addColorStop(.42,"#096cc9");
  sea.addColorStop(.75,"#07469c");sea.addColorStop(1,"#02144d");
@@ -233,14 +189,14 @@ function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:Fea
  ctx.fillStyle=light;ctx.fillRect(cx-r,cy-r,r*2,r*2);
  ctx.restore();
  // Electric-blue atmosphere makes the globe read as a single spherical object.
- ctx.save();ctx.shadowColor="rgba(48,168,195,.62)";ctx.shadowBlur=Math.max(5,r*.035);
+ ctx.save();ctx.shadowColor="rgba(48,168,195,.20)";ctx.shadowBlur=Math.max(5,r*.035);
  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
- ctx.strokeStyle="rgba(118,222,231,.68)";ctx.lineWidth=Math.max(1.3,r*.005);ctx.stroke();
+ ctx.strokeStyle="rgba(175,213,225,.45)";ctx.lineWidth=Math.max(1.3,r*.005);ctx.stroke();
  ctx.restore();
  ctx.strokeStyle="rgba(239,255,255,.55)";ctx.lineWidth=.8;
  ctx.beginPath();ctx.arc(cx,cy,r-2.5,0,Math.PI*2);ctx.stroke();
 }
-function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
+function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props){
  const canvas=useRef<HTMLCanvasElement>(null);
  const geo=useRef<FeatureCollection|null>(null);
  // Begin over Africa and the Mediterranean as in the approved eye reference.
@@ -268,7 +224,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
   const gpu=textureRenderer.current;
   if(gpu){
    gpu.render(pose.current.lon,pose.current.lat,
-     Math.min(rect.width*.64,rect.height*.82)*pose.current.zoom*dpr);
+     Math.min(rect.width*.92,rect.height*.92)*pose.current.zoom*dpr);
   }
   render(ctx,rect.width,rect.height,pose.current,geo.current,
     live.current.selectedCountryIso3,hovering.current,
@@ -314,6 +270,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
   const obs=new ResizeObserver(schedule);if(canvas.current)obs.observe(canvas.current);
   schedule();return()=>{obs.disconnect();if(frame.current!==null)cancelAnimationFrame(frame.current);frame.current=null;};
  },[schedule]);
+ useEffect(()=>{if(focus){pose.current.lon=focus[0];pose.current.lat=focus[1];pose.current.zoom=1;interaction.current=performance.now();schedule();}},[focus,schedule]);
  const previousSelection=useRef(selectedCountryIso3);
  useEffect(()=>{
   // Keep the Africa-centered opening frame. Only navigate the globe to a new
@@ -360,7 +317,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
  },[schedule]);
  const location=(x:number,y:number)=>{
   const r=canvas.current?.getBoundingClientRect();if(!r)return null;
-  const radius=Math.min(r.width*.36,r.height*.41)*pose.current.zoom;
+  const radius=Math.min(r.width*.46,r.height*.46)*pose.current.zoom;
   return inverseProjection((x-r.left-r.width/2)/radius,-(y-r.top-r.height*.51)/radius,pose.current.lon,pose.current.lat);
  };
  const hoverAt=(x:number,y:number)=>{
@@ -387,10 +344,10 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
   pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.current.size===2&&pinch.current){
    const p=[...pointers.current.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-   if(pinch.current.distance>0)pose.current.zoom=clamp(pinch.current.zoom*d/pinch.current.distance,.75,1.25);
+   if(pinch.current.distance>0)pose.current.zoom=clamp(pinch.current.zoom*d/pinch.current.distance,.75,2.4);
   }else if(drag.current){
    const rect=canvas.current?.getBoundingClientRect();
-   const radius=rect?Math.max(80,Math.min(rect.width*.36,rect.height*.41)):180;
+   const radius=rect?Math.max(80,Math.min(rect.width*.46,rect.height*.46)):180;
    const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
    drag.current.moved+=Math.hypot(dx,dy);
    if(drag.current.moved>5){
@@ -411,7 +368,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
  };
  const wheel=(e:WheelEventReact<HTMLCanvasElement>)=>{
   interaction.current=performance.now();
-  e.preventDefault();pose.current.zoom=clamp(pose.current.zoom*(e.deltaY>0?.93:1.07),.82,1.18);schedule();
+  e.preventDefault();pose.current.zoom=clamp(pose.current.zoom*(e.deltaY>0?.93:1.07),.82,2.4);schedule();
  };
  const keys=(e:KeyboardEventReact<HTMLCanvasElement>)=>{
   interaction.current=performance.now();
@@ -419,12 +376,12 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap}:Props){
   else if(e.key==="ArrowRight")pose.current.lon=wrap(pose.current.lon+12);
   else if(e.key==="ArrowUp")pose.current.lat=clamp(pose.current.lat+9,-80,80);
   else if(e.key==="ArrowDown")pose.current.lat=clamp(pose.current.lat-9,-80,80);
-  else if(e.key==="+"||e.key==="=")pose.current.zoom=clamp(pose.current.zoom+.09,.82,1.18);
-  else if(e.key==="-")pose.current.zoom=clamp(pose.current.zoom-.09,.82,1.18);
+  else if(e.key==="+"||e.key==="=")pose.current.zoom=clamp(pose.current.zoom+.09,.82,2.4);
+  else if(e.key==="-")pose.current.zoom=clamp(pose.current.zoom-.09,.82,2.4);
   else return;
   e.preventDefault();schedule();
  };
- const zoom=(step:number)=>{interaction.current=performance.now();pose.current.zoom=clamp(pose.current.zoom+step,.82,1.18);schedule();};
+ const zoom=(step:number)=>{interaction.current=performance.now();pose.current.zoom=clamp(pose.current.zoom+step,.82,2.4);schedule();};
  return <div className="whv-globe-shell" data-earth-renderer={textureStatus}>
   <canvas ref={canvas} className="whv-globe-canvas" role="application" tabIndex={0}
    aria-label="Globe terrestre interactif. Glisser pour tourner, toucher un pays pour ouvrir sa fiche, flèches pour tourner, plus et moins pour zoomer."

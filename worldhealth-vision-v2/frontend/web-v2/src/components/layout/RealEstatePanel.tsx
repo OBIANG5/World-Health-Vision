@@ -76,11 +76,11 @@ interface Props {
   onClose: () => void;
 }
 
-export default function RealEstatePanel({ countries, onOpenCountry, onClose }: Props) {
+export default function RealEstatePanel({ countries, onOpenCountry, onClose, initialIso3 }: Props) {
   const fr = useLang() === "fr";
   const { profile } = useUserProfile();
 
-  const [selectedIso3, setSelectedIso3] = useState(profile.homeIso3 || "FRA");
+  const [selectedIso3, setSelectedIso3] = useState(initialIso3 || profile.homeIso3 || "FRA");
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
 

@@ -1151,11 +1151,8 @@ function ComparatorSection({
     } finally { setCompLoading(false); }
   }
   function handleCountrySelect(e: ChangeEvent<HTMLSelectElement>) {
-    setSelectedIso3s(Array.from(e.target.selectedOptions).map((o) => o.value).slice(0, 4));
+    const code=e.target.value;if(code)setSelectedIso3s(prev=>prev.includes(code)?prev:[...prev,code].slice(0,4));
     setCompMatrix(new Map());
-  }
-  if (indicatorOptions.length === 0) {
-    return <div className="info-card"><p>{lang === "fr" ? "Chargez d'abord les données économiques." : "Load economic data first."}</p></div>;
   }
   const comparisonCountries = [iso3, ...selectedIso3s];
   return (
@@ -1184,13 +1181,13 @@ function ComparatorSection({
         </div>
         <div>
           <label className="comparator-label" htmlFor="comp-countries">{t(lang, "comparerAvec")}</label>
-          <select id="comp-countries" className="comparator-countries-select" multiple
-            value={selectedIso3s} onChange={handleCountrySelect}>
-            {availableCountries.map((c) => <option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}
-          </select>
+          <select id="comp-countries" className="comparator-countries-select"
+            value="" onChange={handleCountrySelect}><option value="">+ {lang==="fr"?"Ajouter un pays":"Add a country"}</option>
+            {availableCountries.filter(c=>!selectedIso3s.includes(c.iso3)).map((c) => <option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}
+          </select><div className="wv6-chips">{selectedIso3s.map(code=><button type="button" key={code} onClick={()=>{setSelectedIso3s(prev=>prev.filter(x=>x!==code));setCompMatrix(new Map());}}>{countryNameMap[code]??code} ×</button>)}</div><div className="wv6-muted">{comparisonCountries.length} {lang==="fr"?"pays sélectionnés":"countries selected"}</div>
         </div>
         <button type="button" className="comparator-run-btn" onClick={runComparison}
-          disabled={compLoading || selectedIndicators.length === 0}>
+          disabled={compLoading || selectedIndicators.length === 0 || !selectedIso3s.length}>
           {compLoading ? t(lang, "chargement") : t(lang, "comparer")}
         </button>
       </div>
@@ -1248,7 +1245,7 @@ export default function CountryDrawer({
 }: Props) {
   const lang = useLang();
   const fr = lang === "fr";
-  const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
+  const [activeTab, setActiveTab] = useState<DrawerTab>("economy");
   const [activeSection, setActiveSection] = useState<CountrySection>(initialSection);
   const countryBodyRef = useRef<HTMLDivElement>(null);
   function navigateToSection(section: CountrySection) {
@@ -1446,12 +1443,11 @@ export default function CountryDrawer({
         <nav className="whv-country-section-nav"
           aria-label={fr ? "Rubriques de la fiche pays" : "Country profile sections"}>
           {([
-            ["overview", fr ? "Vue d’ensemble" : "Overview"],
+            ["overview", fr ? "Aperçu" : "Overview"],
             ["data", fr ? "Données" : "Data"],
-            ["compare", fr ? "Comparer" : "Compare"],
-            ["sources", fr ? "Sources" : "Sources"],
             ["news", fr ? "Actualités" : "News"],
             ["services", fr ? "Services" : "Services"],
+            ["sources", fr ? "Sources" : "Sources"],
           ] as const).map(([section, label]) => (
             <button key={section} type="button" data-section={section}
               className={`whv-country-section-tab${activeSection === section ? " is-selected" : ""}`}
@@ -1499,7 +1495,8 @@ export default function CountryDrawer({
               : "The international status of this territory is disputed. Coverage and data definitions may differ across sources."}
           </p>}
 
-          {activeSection === "overview" && <section className="whv-country-overview" aria-labelledby="whv-country-overview-heading">
+          {activeSection === "overview" && <section className="whv-country-overview" aria-labelledby="whv-country-overview-heading"><h3 className="wv6-country-explore">{fr?"Explorer":"Explore"} {displayName}</h3><div className="wv6-tile-grid">{([
+["Économie","Economy","bars","data","economy"],["Population","Population","users","data","economy"],["Monnaie et argent","Money","wallet","services","fx"],["Tourisme","Tourism","plane","services","safety"],["Éducation","Education","cap","data","health"],["Santé","Health","heart","data","health"],["Prix et coût de la vie","Cost of living","basket","services","fx"],["Actualités","News","news","news","economy"],["Tendances historiques","Historical trends","markets","data","economy"],["Gouvernance","Governance","building","data","governance"],["Sécurité","Safety","shield","services","safety"],["Marchés","Markets","markets","data","markets"]] as const).map(([a,b,icon,s,t],i)=><button type="button" key={a} style={{"--tile-accent":["#8db6ef","#99b9af","#d4b477","#92baf1","#b5a3e4","#e6a2a3","#d2b88a","#b5bec8","#a4c7a2","#bda9a0","#a3b8d2","#8db6ef"][i]} as React.CSSProperties} onClick={()=>{setActiveTab(t);navigateToSection(s);}}><WorldIcon name={icon} size={25}/><span>{fr?a:b}</span></button>)}</div><button className="wv6-text-btn" onClick={()=>navigateToSection("services")}>{fr?"Voir tous les services pour ":"All services for "}{displayName}</button>
             <div className="whv-country-section-heading">
               <span className="whv-country-section-kicker">
                 {fr ? "REPÈRES ET PROFIL" : "COUNTRY REFERENCE"}
@@ -1705,7 +1702,7 @@ export default function CountryDrawer({
                 ? "Comparer des valeurs exige des indicateurs et des périodes compatibles. Une absence de données ne signifie pas que les pays sont incomparables."
                 : "Comparisons require compatible indicators and time periods. Missing data does not imply the countries cannot be compared."}</p>
             </div>
-            {!loading && economicSnapshot ? <ComparatorSection
+            {!loading ? <ComparatorSection
               iso3={selectedCountryIso3} economicLenses={allEconomicLenses}
               countries={countries} /> : <div className="whv-country-profile-reference-empty" role="status">
               <strong>{fr ? "Comparaison non disponible actuellement" : "Comparison currently unavailable"}</strong>
@@ -1726,7 +1723,7 @@ export default function CountryDrawer({
               onOpenCurrency={() => setActiveTab("fx")}
               onOpenTravel={() => onVisionAction("travel")}
             />
-            <details className="wv3-legacy-tools">
+            <details className="wv3-legacy-tools" open={activeTab==="fx"||activeTab==="safety"}>
               <summary>{fr ? "Outils historiques du pays (devises et contexte)" : "Existing country tools (currency and context)"}</summary>
               <p>{fr
                 ? "Les indicateurs généraux de vulnérabilité ne constituent pas un avis officiel de sécurité ou de voyage."
