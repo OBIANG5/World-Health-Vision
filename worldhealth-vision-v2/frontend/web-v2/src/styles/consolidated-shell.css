@@ -30,9 +30,9 @@
 .wv7-territory-tabs .wv7-territory-tab.is-selected{background:var(--fg);color:var(--bg)}
 .wv7-country .wv-final-country-stats button{min-height:106px}
 .wv7-country .wv-final-country-overview{display:block;margin:0;padding:0;background:none;min-width:0}
-.wv7-country .wv-final-key-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.wv7-country .wv-final-key-stats button{min-height:76px;padding:8px 5px}
-.wv7-country .wv-final-key-stats button strong{font-size:clamp(13px,3.8vw,20px)}
+.wv7-country .wv-final-key-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.wv7-country .wv-final-key-stats button{min-height:75px;padding:11px}
+.wv7-country .wv-final-key-stats button strong{font-size:21px}
 .wv7-country .wv-final-key-stats button small{font-size:10px;overflow-wrap:anywhere}
 .wv7-country :is(.whv-country-data,.whv-country-compare,.whv-country-services,.wv3-news-with-follow){width:100%;min-width:0;margin:0;padding:0}
 .wv7-country :is(.info-card,.stat-hero,.overview-kpi-card,.whv-country-profile-reference-empty,.wv3-directory-category,.wv3-directory-detail,.whv-country-overview-path,.whv-country-data-subtab){background:var(--surface)!important;color:var(--fg)!important;border-color:var(--line)!important;box-shadow:none!important}
@@ -87,3 +87,5 @@
 .wv7-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:10px 0}
 .wv7-calendar button{min-width:0;min-height:44px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 1px}
 .wv7-calendar button small{display:block;font-size:10px}.wv7-calendar button[aria-pressed=true]{background:var(--fg);color:var(--bg)}.wv7-calendar button[aria-pressed=true] small{color:inherit}
+
+.wv7-embedded{width:100%;min-width:0}.wv7-embedded>h2{font-size:17px!important;margin:12px 0 10px!important}.wv7-data-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;gap:8px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);text-align:left;min-height:57px}.wv7-data-row>span{flex:1;min-width:0}.wv7-data-row b,.wv7-data-row small{display:block;overflow-wrap:anywhere}.wv7-data-row strong{font-size:17px;flex-shrink:0}.wv7-more-data{margin:8px 0}.wv7-more-data>summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--muted)}

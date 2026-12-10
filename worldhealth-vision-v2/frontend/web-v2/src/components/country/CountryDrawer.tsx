@@ -12,6 +12,9 @@ import type {
   RelativeCostDecisionSignal,
 } from "../../api/types";
 import ConsolidatedCompare from "./ConsolidatedCompare";
+import LifeVision from "../layout/LifeVision";
+import TravelVision from "../layout/TravelVision";
+import type {ToolKey} from "../layout/V6Views";
 import { useLang } from "../../context/LanguageContext";
 import { useFxHistory } from "../../hooks/useFxHistory";
 import { useCountrySheet } from "../../hooks/useCountrySheet";
@@ -52,6 +55,7 @@ type Props = {
   onToggleWatch?: () => void;
   onOpenVision: (id: VisionId) => void;
   onVisionAction: (action: VisionAction) => void;
+  onOpenTool: (tool:ToolKey)=>void;
   initialSection?: CountrySection;
 };
 
@@ -1110,7 +1114,7 @@ function FxConverterSection({ baseCurrency }: { baseCurrency: string }) {
 export default function CountryDrawer({
   open, onClose, selectedCountryIso3, onCountryChange,
   countries, countriesLoading, countriesError, catalogSource,
-  watched = false, onToggleWatch, onOpenVision, onVisionAction, initialSection = "overview",
+  watched = false, onToggleWatch, onOpenVision, onVisionAction, onOpenTool, initialSection = "overview",
 }: Props) {
   const lang = useLang();
   const fr = lang === "fr";
@@ -1318,8 +1322,8 @@ export default function CountryDrawer({
               : "The international status of this territory is disputed. Coverage and data definitions may differ across sources."}
           </p>}
 
-          {activeSection==="life"&&<section className="wv6-feature"><h3>Ma vie ici · {displayName}</h3>{([["Pouvoir d’achat","purchasing","wallet"],["Mon score de destination","score","target"],["Conseiller économique","advisor","advisor"],["Immobilier","realestate","building"],["Retraite et expatriation","retirement","home"]] as const).map(([n,a,i])=><button key={a} className="wv6-row" onClick={()=>onVisionAction(a)}><WorldIcon name={i}/><span>{n}</span><WorldIcon name="arrow"/></button>)}</section>}
-          {activeSection==="travel"&&<section className="wv6-feature"><h3>Voyager · {displayName}</h3>{([["Vols et trajets","travel","plane"],["Météo et climat","weather","compass"],["Jours fériés","calendar","book"],["Budget et pouvoir d’achat","purchasing","wallet"]] as const).map(([n,a,i])=><button key={a} className="wv6-row" onClick={()=>onVisionAction(a)}><WorldIcon name={i}/><span>{n}</span><WorldIcon name="arrow"/></button>)}</section>}
+          {activeSection==="life"&&<LifeVision embedded key={selectedCountryIso3} country={countryReference??undefined} countries={countries} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool}/>}
+          {activeSection==="travel"&&<TravelVision embedded key={selectedCountryIso3} country={countryReference??undefined} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool}/>}
           {activeSection === "overview" && <section className="whv-country-overview wv-final-country-overview" aria-label={fr?"Aperçu":"Overview"}>
             <div className="wv-final-country-stats"><button onClick={()=>onVisionAction("weather")}><WorldIcon name="compass" size={19}/><small>{countryReference?.capitalCity??"—"}</small><strong>{fr?"Climat":"Climate"}</strong><small>{fr?"Air · saisons · vigilance":"Air · seasons · warnings"}</small></button><button onClick={()=>onVisionAction("currency")}><WorldIcon name="wallet" size={19}/><small>{fr?"Monnaie":"Currency"}</small><strong>{countryReference?.currencyCode??"—"}</strong><small>{fr?"Convertir · évolution":"Convert · trends"}</small></button></div>
             <div className="wv-final-country-heading"><h3>{fr?"Les chiffres essentiels":"Essential figures"}</h3><button onClick={()=>navigateToSection("data")}>{fr?"Tout voir ›":"See all ›"}</button></div>
@@ -1364,7 +1368,9 @@ export default function CountryDrawer({
 
           {activeSection === "data" && <section className="whv-country-data" aria-label={fr ? "Données du pays" : "Country data"}>
             {focusIndicator&&<div className="wv6-feature"><button className="wv6-text-btn" onClick={()=>setFocusIndicator(null)}>{fr?"‹ Tous les indicateurs":"‹ All indicators"}</button>{(()=>{const lens=allLenses.find(x=>x.indicatorCode===focusIndicator);return lens?<IndicatorDetailPanel key={lens.lensCode} lens={lens} iso3={selectedCountryIso3} lang={lang}/>:<p>{fr?"Aucune observation vérifiable chargée pour cet indicateur.":"No verified observation loaded for this indicator."}</p>;})()}</div>}
+            {!focusIndicator&&<div className="wv7-indicators">{([["FP.CPI.TOTL.ZG","Inflation","Inflation"],["NY.GDP.MKTP.KD.ZG","Croissance du PIB","GDP growth"],["SP.POP.TOTL","Population","Population"],["SP.DYN.LE00.IN","Espérance de vie","Life expectancy"],["WHV.PRICE.LEVEL.GDP.OECD100","Niveau des prix","Price level"],["minimum-wage","Salaire minimum / mois","Minimum wage / month"],["WHV.BIS.CBPOL.RATE","Taux d’intérêt","Interest rate"],["fixed-internet-price","Internet fixe / mois","Fixed Internet / month"]] as const).map(([code,f,e])=>{const lens=allLenses.find(x=>x.indicatorCode===code);return <button className="wv7-data-row" key={code} onClick={()=>setFocusIndicator(code)}><span><b>{fr?f:e}</b><small>{lens?.latestPeriodLabel??(fr?"Non disponible":"Unavailable")}{lens?.selectedSourceCode?" · "+lens.selectedSourceCode:""}</small></span><strong>{lens?fmtCompact(lens.latestComparableValue,lens.unitLabel):"—"}</strong><WorldIcon name="arrow" size={16}/></button>})}</div>}
             <button className="wv6-text-btn" onClick={()=>navigateToSection("sources")}>{fr?"Sources et méthodes":"Sources and methods"}</button>
+            <details className="wv7-more-data"><summary>{fr?"Tous les domaines et analyses avancées":"All topics and advanced analysis"}</summary>
             <div className="whv-country-section-heading">
               <span className="whv-country-section-kicker">{fr ? "INDICATEURS ET TENDANCES" : "INDICATORS AND TRENDS"}</span>
               <h3>{fr ? "Données du pays" : "Country data"}</h3>
@@ -1527,6 +1533,7 @@ export default function CountryDrawer({
               </button>)}
             </div>
           </details>
+</details>
           </section>}
 
           {activeSection === "compare" && <section className="whv-country-compare">

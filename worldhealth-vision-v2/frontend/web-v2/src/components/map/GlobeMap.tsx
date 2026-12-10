@@ -358,7 +358,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
   schedule();
  };
  const up=(e:PointerEventReact<HTMLCanvasElement>)=>{
-  const tap=pointers.current.size===1&&!!drag.current&&drag.current.moved<8;
+  const tap=e.type==="pointerup"&&pointers.current.has(e.pointerId)&&pointers.current.size===1&&!!drag.current&&drag.current.moved<8;
   pointers.current.delete(e.pointerId);pinch.current=null;drag.current=null;
   if(tap){
    const p=location(e.clientX,e.clientY),code=p&&geo.current?pick(geo.current,p[0],p[1]):null;
@@ -382,7 +382,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
   e.preventDefault();schedule();
  };
  const zoom=(step:number)=>{interaction.current=performance.now();pose.current.zoom=clamp(pose.current.zoom+step,.82,2.4);schedule();};
- return <div className="whv-globe-shell" data-earth-renderer={textureStatus}>
+ return <div className="whv-globe-shell" data-earth-renderer={textureStatus} data-geometry-state={status}>
   <canvas ref={canvas} className="whv-globe-canvas" role="application" tabIndex={0}
    aria-label="Globe terrestre interactif. Glisser pour tourner, toucher un territoire pour le sélectionner, flèches pour tourner, plus et moins pour zoomer."
    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
