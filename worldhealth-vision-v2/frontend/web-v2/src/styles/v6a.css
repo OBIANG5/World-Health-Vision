@@ -123,3 +123,13 @@ html,body,#root{font-family:Geist,-apple-system,BlinkMacSystemFont,Arial,sans-se
 @media(max-width:350px){.whv-page.wv6 .country-drawer-body{padding-inline:12px!important}.whv-page.wv6 .whv-country-section-tab{font-size:10px!important}.whv-page.wv6 .wv3-country-key-actions button{font-size:11px!important}.wv6 .wv6-dock button{font-size:9px}}
 @media(min-width:900px){.wv6-home.wv-final-home{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px 24px;align-items:start}.wv-final-search{grid-column:1/-1}.wv-final-stage{grid-column:1;grid-row:2/10;width:100%;max-width:540px;margin:0}.wv-final-attribution{grid-column:1;grid-row:10}.wv-final-modes,.wv-final-hint,.wv-final-mode-actions,.wv-final-context,.wv-final-section,.wv-final-quick,.wv-final-today{grid-column:2}.wv6 .wv-final-quick button{min-height:64px}.wv-final-title h1{font-size:27px!important}}
 @media(max-height:500px) and (orientation:landscape){.wv6 .wv6-dock{bottom:4px}.wv6 .wv6-dock button{min-height:44px}.wv-final-geography{max-height:70vh;overflow:auto}}
+
+.wv-final-territory-map{position:relative;width:100%;aspect-ratio:2.11;border-radius:13px;overflow:hidden;background:#223344;isolation:isolate}
+.wv-final-territory-map canvas{display:block;width:100%;height:100%;aspect-ratio:2.11;touch-action:pan-y}
+.wv-final-territory-map canvas.is-interactive{cursor:pointer}
+.wv-final-territory-map>small{position:absolute;left:8px;bottom:4px;font-size:9px!important;line-height:1.2;color:#fff!important;text-shadow:0 1px 3px #000;pointer-events:none}
+.wv-final-map-status{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#233b48;font-size:13px;pointer-events:none}
+.wv-final-country-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+.wv-final-country-actions button{min-width:0;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:11px;color:var(--fg);display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px;font-size:12px;line-height:1.2;font-weight:600}
+.wv-final-country-actions button svg{flex-shrink:0}
+@media(max-width:350px){.wv-final-country-actions button{font-size:11px;gap:3px}.wv-final-country-actions button svg{width:14px}}
