@@ -93,7 +93,8 @@ function computeComposite(dims: Record<keyof UserPriorities, DimScore>, prioriti
       weight += priorities[k];
     }
   });
-  if (weight === 0) return null;
+  const required=Object.values(priorities).reduce((a,b)=>a+b,0);
+  if (weight === 0 || weight!==required) return null;
   return Math.round(total / weight);
 }
 
@@ -243,12 +244,13 @@ function ScoreRow({ country, priorities, lang, onOpen }: {
 // ---------- composant principal ----------
 
 type Props = {
+  initialIso3?:string;
   countries: CountrySummary[];
   onOpenCountry: (iso3: string) => void;
   onClose: () => void;
 };
 
-export default function DestinationScorePanel({ countries, onOpenCountry, onClose }: Props) {
+export default function DestinationScorePanel({ countries, onOpenCountry, onClose, initialIso3 }: Props) {
   const lang = useLang();
   const { profile } = useUserProfile();
   const [scores, setScores] = useState<Map<string, CountryScore>>(new Map());
@@ -258,8 +260,8 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
 
   // Shortlist initiale (sans le pays de résidence de l'utilisateur)
   const shortlist = useMemo(() =>
-    POPULAR_ISO3.filter(iso3 => iso3 !== profile.homeIso3 && countries.some(c => c.iso3 === iso3)),
-    [profile.homeIso3, countries],
+    Array.from(new Set([...(initialIso3?[initialIso3]:[]),...POPULAR_ISO3])).filter(iso3 => (iso3===initialIso3||iso3 !== profile.homeIso3) && countries.some(c => c.iso3 === iso3)),
+    [profile.homeIso3, countries,initialIso3],
   );
 
   // Charger les données d'un pays
@@ -463,8 +465,8 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
           <summary>{lang === "fr" ? "Méthodologie & limites" : "Methodology & limits"}</summary>
           <p>
             {lang === "fr"
-              ? "Chaque pays reçoit une note sur 100 pour 5 critères, puis une note globale = MOYENNE PONDÉRÉE par l'importance (sur 10) que vous avez fixée dans votre profil. Exemple : si vous notez la sécurité 9/10 et le coût 3/10, la sécurité pèse 3 fois plus dans le score. Les 5 critères, chacun basé sur UN indicateur réel : Coût de la vie = niveau de prix mondial (Banque mondiale, moins cher = meilleure note) ; Sécurité = taux d'homicides pour 100 000 hab. (plus bas = mieux) ; Santé = espérance de vie ; Emploi = taux de chômage (plus bas = mieux) ; Gouvernance = État de droit (indicateurs de gouvernance de la Banque mondiale, WGI). Un critère sans donnée pour un pays est simplement ignoré — les autres restent valides. Limites : indicateurs nationaux (pas de détail par ville/région), dernière année disponible, et certains pays manquent encore de données pour un ou plusieurs critères."
-              : "Each country gets a 0–100 score for 5 criteria, then an overall score = WEIGHTED AVERAGE by the importance (out of 10) you set in your profile. Example: rating safety 9/10 and cost 3/10 makes safety weigh 3× more. The 5 criteria, each from ONE real indicator: Cost of living = world price level (World Bank, cheaper = higher score); Safety = homicide rate per 100k (lower = better); Health = life expectancy; Employment = unemployment rate (lower = better); Governance = Rule of Law (World Bank WGI). A criterion with no data for a country is simply ignored — the others stay valid. Limits: national indicators (no city/region detail), latest available year, and some countries still lack data for one or more criteria."}
+              ? "Chaque pays reçoit une note sur 100 pour 5 critères, puis une note globale = MOYENNE PONDÉRÉE par l'importance (sur 10) que vous avez fixée dans votre profil. Exemple : si vous notez la sécurité 9/10 et le coût 3/10, la sécurité pèse 3 fois plus dans le score. Les 5 critères, chacun basé sur UN indicateur réel : Coût de la vie = niveau de prix mondial (Banque mondiale, moins cher = meilleure note) ; Sécurité = taux d'homicides pour 100 000 hab. (plus bas = mieux) ; Santé = espérance de vie ; Emploi = taux de chômage (plus bas = mieux) ; Gouvernance = État de droit (indicateurs de gouvernance de la Banque mondiale, WGI). Un critère pondéré sans donnée empêche le calcul du score global. Limites : indicateurs nationaux (pas de détail par ville/région), dernière année disponible, et certains pays manquent encore de données pour un ou plusieurs critères."
+              : "Each country gets a 0–100 score for 5 criteria, then an overall score = WEIGHTED AVERAGE by the importance (out of 10) you set in your profile. Example: rating safety 9/10 and cost 3/10 makes safety weigh 3× more. The 5 criteria, each from ONE real indicator: Cost of living = world price level (World Bank, cheaper = higher score); Safety = homicide rate per 100k (lower = better); Health = life expectancy; Employment = unemployment rate (lower = better); Governance = Rule of Law (World Bank WGI). A missing weighted criterion prevents a global score. Limits: national indicators (no city/region detail), latest available year, and some countries still lack data for one or more criteria."}
           </p>
         </details>
       </div>

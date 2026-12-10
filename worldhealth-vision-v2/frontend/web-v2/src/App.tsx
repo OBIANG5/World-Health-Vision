@@ -44,9 +44,10 @@ import "./styles/world-v4.css";
 
 import "./styles/v6a.css";
 import {currencyFallback} from "./catalog/v6Geography";
-import { V6Services, V6Profile, V6Home, V6Region, type ToolKey } from "./components/layout/V6Views";
+import { V6Services, V6Profile, V6Home, V6Region, V6Watch, type ToolKey } from "./components/layout/V6Views";
 
-type Page="home"|"news"|"services"|"profile";
+type Page="home"|"news"|"services"|"watch"|"profile";
+const AtlasTools=lazy(()=>import("./components/layout/AtlasTools"));
 function AppContent(){
  const lang=useLang(),fr=lang==="fr",toggleLang=useToggleLang();
  const {route,navigate}=useWorldNavigation();
@@ -73,6 +74,8 @@ function AppContent(){
  function openVision(id:VisionId){setTool(null);setScope(activeIso??null);setSelectedVision(id);setPage("services");navigate({kind:"visions",product:id});}
  function openAction(a:VisionAction){
   if(a==="country"){if(activeIso)openCountry(activeIso);else go("home");return;}
+  if(a==="alerts"){openTool("alerts");return;}
+  if(a==="purchasing"||a==="score"||a==="advisor"||a==="retirement"||a==="realestate"||a==="weather"||a==="bank"||a==="tax"||a==="calendar"||a==="strength"){openTool(a);return;}
   if(a==="favorites"){openTool("favorites");return;}
   if(a==="currency"){openTool("currency");return;}
   if(a==="travel"){openTool("travel");return;}
@@ -86,12 +89,13 @@ function AppContent(){
  function dismiss(){closeTool();if(routeTool)navigate({kind:"home"});}
  const home=route.kind==="home"&&displayedPage==="home"&&!region;
  const label=(a:string,b:string)=>fr?a:b;
- return <div className={"whv-page wv6 "+theme} data-wv-version="6A">
+ return <div className={"whv-page wv6 "+theme} data-wv-version="6A-atlas">
   <header className="wv6-header"><button className="wv6-brand" onClick={()=>go("home")}>World-Vision</button><button className="wv6-icon-btn" onClick={()=>openTool("alerts")} aria-label={label("Notifications","Notifications")}><WorldIcon name="bell" size={24}/></button></header>
   <main className="wv6-main">
-   {home&&<V6Home countries={countries} language={lang} onCountry={openCountry} onRegion={openRegion} focus={focus} setFocus={setFocus} globe={<EyeMapFrame drawerOpen={false} countries={countries} selectedCountryIso3={scope??""} onCountryClick={openCountry} focus={focus}/>} onSearch={()=>navigate({kind:"search"})} onTool={openTool}/>}
-   {displayedPage==="news"&&route.kind==="home"&&<section className="wv6-content"><h1>{label("Actualités","News")}</h1><p className="wv6-muted">{label("Actualités par pays et recherche de publications.","Country news and publication discovery.")}</p><button className="wv6-row" onClick={()=>openTool("radar")}><WorldIcon name="search"/><span>Global Radar<small>{label("Comparer les publications","Compare publications")}</small></span><WorldIcon name="arrow"/></button><h2>{label("Actualités par pays","Country news")}</h2><select aria-label={label("Choisir un pays","Choose country")} defaultValue="" onChange={e=>openCountry(e.target.value,"news")}><option value="" disabled>{label("Choisir un pays","Choose country")}</option>{countries.map(c=><option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}</select></section>}
+   {home&&<V6Home countries={countries} language={lang} onCountry={openCountry} onRegion={openRegion} focus={focus} setFocus={setFocus} globe={<EyeMapFrame drawerOpen={false} countries={countries} selectedCountryIso3={scope??""} onCountryClick={openCountry} focus={focus}/>} onSearch={()=>navigate({kind:"search"})} onTool={openTool} onNews={()=>go("news")} onServices={()=>go("services")} onVision={openVision} watched={watchlist}/>}
+   {displayedPage==="news"&&route.kind==="home"&&<section className="wv6-content"><small>World-Vision Today</small><h1>{label("Le monde aujourd’hui.","The world today.")}</h1><p className="wv6-muted">{label("Actualités par pays et recherche de publications.","Country news and publication discovery.")}</p><button className="wv6-row" onClick={()=>openTool("radar")}><WorldIcon name="search"/><span>Global Radar · GDELT<small>{label("Comparer les publications","Compare publications")}</small></span><WorldIcon name="arrow"/></button><h2>{label("Actualités par pays","Country news")}</h2><select aria-label={label("Choisir un pays","Choose country")} defaultValue="" onChange={e=>openCountry(e.target.value,"news")}><option value="" disabled>{label("Choisir un pays","Choose country")}</option>{countries.map(c=><option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}</select></section>}
    {displayedPage==="services"&&<V6Services language={lang} country={scope?countries.find(c=>c.iso3===scope):undefined} selected={selectedVision} onSelect={setSelectedVision} onTool={openTool} onCountry={()=>scope&&openCountry(scope)} onClear={()=>go("services")}/>}
+   {displayedPage==="watch"&&route.kind==="home"&&<V6Watch countries={countries} watched={watchlist} onCountry={openCountry} onRemove={toggle} onTool={openTool}/>}
    {displayedPage==="profile"&&route.kind==="home"&&<V6Profile countries={countries} language={lang} theme={theme} onTheme={v=>{setTheme(v);localStorage.setItem("wv-v6-theme",v)}} onLanguage={toggleLang} onTool={openTool} watched={watchlist} onCountry={openCountry}/>}
    <Suspense fallback={<p className="wv6-loading">{label("Chargement…","Loading…")}</p>}>
     {activeCountry&&<CountryDrawer key={route.iso3+section} open onClose={()=>go("home")} selectedCountryIso3={route.iso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} watched={isWatched(route.iso3)} onToggleWatch={()=>toggle(route.iso3)} initialSection={section} onOpenVision={openVision} onVisionAction={openAction}/>}
@@ -105,14 +109,15 @@ function AppContent(){
     {opened==="radar"&&<GlobalRadarPanel key={activeIso??"global"} initialSubject={country?.displayName??""} onClose={dismiss}/>}
     {opened==="purchasing"&&<PurchasingPowerPanel initialIso3={activeIso??undefined} countries={countries} onClose={dismiss}/>}
     {opened==="realestate"&&<RealEstatePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
-    {opened==="score"&&<DestinationScorePanel countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
+    {opened==="score"&&<DestinationScorePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="retirement"&&<RetirementPanel countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="advisor"&&<AdvisorPanel countries={countries} selectedIso3={activeIso??profile.homeIso3} onClose={dismiss}/>}
-    {opened==="alerts"&&<AlertsPanel onClose={dismiss}/>}
+    {opened==="alerts"&&<AlertsPanel countryName={country?.displayName} onClose={dismiss}/>}
+    {opened&&["weather","strength","bank","tax","calendar","academy","assistant","loan"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="compare"&&<CountryDrawer key={(activeIso??profile.homeIso3)+":compare"} open onClose={dismiss} selectedCountryIso3={activeIso??profile.homeIso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} initialSection="compare" onOpenVision={openVision} onVisionAction={openAction}/>}
    </Suspense>
   </main>
-  <nav className="wv6-dock" aria-label={label("Navigation principale","Main navigation")}>{([["home",label("Explorer","Explore"),"globe"],["news",label("Actualités","News"),"news"],["services","Services","regions"],["profile",label("Profil","Profile"),"user"]] as const).map(([id,name,icon])=><button key={id} type="button" aria-current={displayedPage===id?"page":undefined} onClick={()=>go(id)}><WorldIcon name={icon} size={24}/><span>{name}</span></button>)}</nav>
+  <nav className="wv6-dock" aria-label={label("Navigation principale","Main navigation")}>{([["home",label("Explorer","Explore"),"globe"],["news",label("Actualités","News"),"news"],["services","Services","regions"],["watch",label("Suivi","Watch"),"bookmark"],["profile",label("Profil","Profile"),"user"]] as const).map(([id,name,icon])=><button key={id} type="button" aria-current={displayedPage===id?"page":undefined} onClick={()=>go(id)}><WorldIcon name={icon} size={24}/><span>{name}</span></button>)}</nav>
  </div>;
 }
 export default function App(){return <LanguageProvider><UserProfileProvider><AppContent/></UserProfileProvider></LanguageProvider>;}

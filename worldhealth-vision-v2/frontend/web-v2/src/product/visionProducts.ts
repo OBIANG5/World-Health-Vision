@@ -11,7 +11,7 @@ export type VisionId =
 
 export type VisionFamily = "understand" | "monitor" | "compare" | "editorial";
 export type VisionStage = "explorable" | "partial" | "planned";
-export type VisionAction = "country" | "favorites" | "currency" | "travel" | "sources" | "radar";
+export type VisionAction = "country" | "favorites" | "currency" | "travel" | "sources" | "radar" | "alerts" | "purchasing" | "score" | "advisor" | "retirement" | "realestate" | "weather" | "bank" | "tax" | "calendar" | "strength";
 
 export interface LocalizedCopy {
   fr: string;

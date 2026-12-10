@@ -38,7 +38,7 @@ import "../../styles/charts.css";
 // ---------------------------------------------------------------------------
 
 type DrawerTab = "overview" | "economy" | "health" | "governance" | "markets" | "forecasts" | "safety" | "compare" | "fx";
-type CountrySection = "overview" | "data" | "compare" | "sources" | "news" | "services";
+type CountrySection = "overview" | "life" | "travel" | "data" | "compare" | "sources" | "news" | "services";
 
 type Props = {
   open: boolean;
@@ -1437,13 +1437,14 @@ export default function CountryDrawer({
           iso3={selectedCountryIso3} country={selectedCountry} language={lang}
           onCompare={() => navigateToSection("compare")}
           onNews={() => navigateToSection("news")}
-          onFollow={onToggleWatch} followed={watched}
+          onFollow={onToggleWatch} followed={watched} onAlerts={()=>onVisionAction("alerts")}
         />
 
         <nav className="whv-country-section-nav"
           aria-label={fr ? "Rubriques de la fiche pays" : "Country profile sections"}>
           {([
             ["overview", fr ? "Aperçu" : "Overview"],
+            ["life",fr?"Ma vie ici":"My life here"],["travel",fr?"Voyager":"Travel"],
             ["data", fr ? "Données" : "Data"],
             ["news", fr ? "Actualités" : "News"],
             ["services", fr ? "Services" : "Services"],
@@ -1495,8 +1496,10 @@ export default function CountryDrawer({
               : "The international status of this territory is disputed. Coverage and data definitions may differ across sources."}
           </p>}
 
-          {activeSection === "overview" && <section className="whv-country-overview" aria-labelledby="whv-country-overview-heading"><h3 className="wv6-country-explore">{fr?"Explorer":"Explore"} {displayName}</h3><div className="wv6-tile-grid">{([
-["Économie","Economy","bars","data","economy"],["Population","Population","users","data","economy"],["Monnaie et argent","Money","wallet","services","fx"],["Tourisme","Tourism","plane","services","safety"],["Éducation","Education","cap","data","health"],["Santé","Health","heart","data","health"],["Prix et coût de la vie","Cost of living","basket","services","fx"],["Actualités","News","news","news","economy"],["Tendances historiques","Historical trends","markets","data","economy"],["Gouvernance","Governance","building","data","governance"],["Sécurité","Safety","shield","services","safety"],["Marchés","Markets","markets","data","markets"]] as const).map(([a,b,icon,s,t],i)=><button type="button" key={a} style={{"--tile-accent":["#8db6ef","#99b9af","#d4b477","#92baf1","#b5a3e4","#e6a2a3","#d2b88a","#b5bec8","#a4c7a2","#bda9a0","#a3b8d2","#8db6ef"][i]} as React.CSSProperties} onClick={()=>{setActiveTab(t);navigateToSection(s);}}><WorldIcon name={icon} size={25}/><span>{fr?a:b}</span></button>)}</div><button className="wv6-text-btn" onClick={()=>navigateToSection("services")}>{fr?"Voir tous les services pour ":"All services for "}{displayName}</button>
+          {activeSection==="life"&&<section className="wv6-feature"><h3>Ma vie ici · {displayName}</h3>{([["Pouvoir d’achat","purchasing","wallet"],["Mon score de destination","score","target"],["Conseiller économique","advisor","advisor"],["Immobilier","realestate","building"],["Retraite et expatriation","retirement","home"]] as const).map(([n,a,i])=><button key={a} className="wv6-row" onClick={()=>onVisionAction(a)}><WorldIcon name={i}/><span>{n}</span><WorldIcon name="arrow"/></button>)}</section>}
+          {activeSection==="travel"&&<section className="wv6-feature"><h3>Voyager · {displayName}</h3>{([["Vols et trajets","travel","plane"],["Météo et climat","weather","compass"],["Jours fériés","calendar","book"],["Budget et pouvoir d’achat","purchasing","wallet"]] as const).map(([n,a,i])=><button key={a} className="wv6-row" onClick={()=>onVisionAction(a)}><WorldIcon name={i}/><span>{n}</span><WorldIcon name="arrow"/></button>)}</section>}
+          {activeSection === "overview" && <section className="whv-country-overview" aria-labelledby="whv-country-overview-heading"><div className="wv6-quick wv6-country-quick"><button onClick={()=>onVisionAction("weather")}><WorldIcon name="compass" size={25}/><span>Météo et climat</span></button><button onClick={()=>onVisionAction("currency")}><WorldIcon name="wallet" size={25}/><span>{selectedCountry?.currencyCode??"Monnaie"}</span></button></div><button className="wv6-row" onClick={()=>onVisionAction("score")}><WorldIcon name="target" size={26} style={{color:"#a4c7a2"}}/><span>Mon score de destination<small>Selon mes priorités · ouvrir le classement</small></span><WorldIcon name="arrow"/></button><h3 className="wv6-country-explore">{fr?"Explorer":"Explore"} {displayName}</h3><div className="wv6-tile-grid">{([
+["Économie","Economy","bars","data","economy"],["Population","Population","users","data","economy"],["Monnaie et argent","Money","wallet","services","fx"],["Tourisme","Tourism","plane","services","safety"],["Éducation","Education","cap","data","health"],["Santé","Health","heart","data","health"],["Prix et coût de la vie","Cost of living","basket","services","fx"],["Actualités","News","news","news","economy"],["Tendances historiques","Historical trends","markets","data","economy"],["Gouvernance","Governance","building","data","governance"],["Sécurité","Safety","shield","services","safety"],["Marchés","Markets","markets","data","markets"]] as const).map(([a,b,icon,s,t],i)=><button type="button" key={a} style={{"--tile-accent":["#8db6ef","#99b9af","#d4b477","#92baf1","#b5a3e4","#e6a2a3","#d2b88a","#b5bec8","#a4c7a2","#bda9a0","#a3b8d2","#8db6ef"][i]} as React.CSSProperties} onClick={()=>{if(a==="Prix et coût de la vie"){onVisionAction("purchasing");return;}if(a==="Monnaie et argent"){onVisionAction("currency");return;}if(a==="Tourisme"){navigateToSection("travel");return;}setActiveTab(t);navigateToSection(s);}}><WorldIcon name={icon} size={25}/><span>{fr?a:b}</span></button>)}{([["Système bancaire","bank","building"],["Fiscalité","tax","book"],["Climat et environnement","weather","compass"],["Jours fériés","calendar","book"]] as const).map(([n,a,i])=><button key={a} onClick={()=>onVisionAction(a)} style={{"--tile-accent":"#d4b477"} as React.CSSProperties}><WorldIcon name={i} size={25}/><span>{n}</span></button>)}</div><button className="wv6-text-btn" onClick={()=>navigateToSection("services")}>{fr?"Voir tous les services pour ":"All services for "}{displayName}</button>
             <div className="whv-country-section-heading">
               <span className="whv-country-section-kicker">
                 {fr ? "REPÈRES ET PROFIL" : "COUNTRY REFERENCE"}
@@ -1644,7 +1647,7 @@ export default function CountryDrawer({
                   : (fr ? "Enregistrer ce pays" : "Save this country")}
               </button>}
             </div>
-            <CountryNewsPanel key={selectedCountryIso3} iso3={selectedCountryIso3} locale={lang}/>
+            <button className="wv6-row" onClick={()=>onVisionAction("radar")}><WorldIcon name="search"/><span>Global Radar · GDELT<small>Rechercher et confronter les publications de {displayName}</small></span><WorldIcon name="arrow"/></button><CountryNewsPanel key={selectedCountryIso3} iso3={selectedCountryIso3} locale={lang}/>
           </section>}
 
           {activeSection === "data" && <section className="whv-country-data" aria-label={fr ? "Données du pays" : "Country data"}>
@@ -1720,7 +1723,7 @@ export default function CountryDrawer({
               onOpenData={() => { setActiveTab("economy"); navigateToSection("data"); }}
               onOpenCompare={() => navigateToSection("compare")}
               onOpenSources={() => navigateToSection("sources")}
-              onOpenCurrency={() => setActiveTab("fx")}
+              onOpenCurrency={() => onVisionAction("currency")}
               onOpenTravel={() => onVisionAction("travel")}
             />
             <details className="wv3-legacy-tools" open={activeTab==="fx"||activeTab==="safety"}>

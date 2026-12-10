@@ -23,5 +23,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/fx-api/:path*",
+      "destination": "https://api.frankfurter.dev/v1/:path*"
+    }
   ]
 }

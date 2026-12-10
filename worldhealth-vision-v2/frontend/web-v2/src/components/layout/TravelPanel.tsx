@@ -17,7 +17,7 @@ export default function TravelPanel({ onClose,countryName }: Props) {
     <div className="tv-panel">
       <div className="tv-header">
         <div className="tv-header-left">
-          <span className="tv-header-icon">✈</span>
+          <span className="tv-header-icon"><WorldIcon name="plane" size={25}/></span>
           <div>
             <h2 className="tv-header-title">{fr ? "Voyage & Tourisme" : "Travel & Tourism"}</h2>
             <p className="tv-header-sub">{countryName?countryName+" · ":""}{fr ? "Bientôt disponible" : "Coming soon"}</p>
@@ -26,7 +26,7 @@ export default function TravelPanel({ onClose,countryName }: Props) {
         <button type="button" className="tv-close-btn" onClick={onClose} aria-label="Fermer">✕</button>
       </div>
 
-      <div className="tv-body">
+      <div className="tv-body"><a className="wv6-external" href="https://www.google.com/travel/flights" target="_blank" rel="noopener noreferrer">Rechercher des vols sur Google Flights ↗</a><p className="wv6-muted">Recherche externe : aucun prix ni réservation World-Vision n’est proposé.</p>
         <div className="tv-hint" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <p style={{ fontSize: 15, fontWeight: 700, color: "#cfe6fb", margin: 0 }}>
             <WorldIcon name="info" size={18}/> {fr ? "Cet outil arrive prochainement." : "This tool is coming soon."}

@@ -130,10 +130,10 @@ function EarthCountryImage({viewport}: {viewport:MapViewport}){
 }
 
 export default function CountryGeographicHero({
-  iso3,country,language,onCompare,onFollow,followed,
+  iso3,country,language,onCompare,onFollow,followed,onAlerts,
 }:{
   iso3:string;country:CountrySummary|null;language:"fr"|"en";
-  onCompare:()=>void;onNews:()=>void;onFollow?:()=>void;followed?:boolean;
+  onCompare:()=>void;onNews:()=>void;onAlerts?:()=>void;onFollow?:()=>void;followed?:boolean;
 }){
   const fr=language==="fr";
   const [map,setMap]=useState<MapStatus>({kind:"loading"});
@@ -231,8 +231,9 @@ export default function CountryGeographicHero({
         <button type="button" onClick={onCompare}><WorldIcon name="scale" size={17}/>{fr?"Comparer":"Compare"}</button>
         
         {onFollow&&<button type="button" onClick={onFollow} aria-pressed={!!followed}>
-          <WorldIcon name="star" size={17}/>{followed?(fr?"Pays suivi":"Following"):(fr?"Suivre":"Follow")}
+          <WorldIcon name="star" size={17} style={followed?{color:"#d4b477",fill:"#d4b477"}:undefined}/>{followed?(fr?"Suivi":"Following"):(fr?"Suivre":"Follow")}
         </button>}
+        {onAlerts&&<button type="button" onClick={onAlerts}><WorldIcon name="bell" size={17}/>{fr?"Alertes":"Alerts"}</button>}
       </div>
       <small>{fr?"Suivre enregistre le pays. Notifications d’actualité prévues dans Watch Vision."
         :"Following saves this country. News notifications are planned for Watch Vision."}</small>

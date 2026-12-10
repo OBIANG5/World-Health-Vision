@@ -18,9 +18,10 @@ try {
     await page.locator(".wv6-home").waitFor();
     await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.fonts.check("16px Geist")));
-    assert.equal(await page.locator(".wv6-dock button").count(),4);
+    assert.equal(await page.locator(".wv6-dock button").count(),5);
     await page.waitForFunction(()=>["ready","fallback"].includes(document.querySelector(".whv-globe-shell")?.dataset.earthRenderer),null,{timeout:20000});
     await page.screenshot({path:"v6-artifacts/"+w+"-home.png"});
+    await page.getByRole("button",{name:"Météo",exact:true}).last().click();await page.getByRole("heading",{name:"Météo et climat",exact:true}).waitFor();await page.getByRole("button",{name:"Fermer",exact:true}).click();
     await page.locator(".wv6-search input").fill("Gabon");
     await page.locator(".wv6-search-results button").first().click();
     await page.locator(".wv4-geo-hero h2").waitFor();
@@ -32,8 +33,8 @@ try {
     await page.locator(".wv6-content button").filter({hasText:"Money Vision"}).first().click();
     await page.locator(".wv6-service-detail").waitFor();
     await page.screenshot({path:"v6-artifacts/"+w+"-services.png"});
-    await page.locator(".wv6-dock button").nth(3).click();
-    await page.getByText("Mes informations",{exact:true}).click();
+    await page.locator(".wv6-dock button").nth(4).click();
+    await page.getByRole("button",{name:/Mes informations/}).click();
     await page.getByText("Prénom (facultatif)",{exact:false}).waitFor();
     await page.getByRole("button",{name:"Terminé",exact:true}).click();
     await page.screenshot({path:"v6-artifacts/"+w+"-profil.png"});

@@ -1,57 +1,10 @@
-// WorldHealthVision V2 — AlertsPanel (écran « bientôt disponible »)
-// L'outil Alertes sera redéployé proprement : seuils sur indicateurs + suivi,
-// pour les analystes économiques ET les particuliers. L'ancienne implémentation
-// (seuils localStorage) reste dans l'historique git ; aucune logique backend
-// n'est supprimée (les alertes s'appuieront sur les endpoints existants).
-
-import { useLang } from "../../context/LanguageContext";
+import {useState} from "react";
 import {WorldIcon} from "../ui/WorldIcon";
-import "../../styles/alerts.css";
-
-type Props = { onClose: () => void };
-
-export default function AlertsPanel({ onClose }: Props) {
-  const fr = useLang() === "fr";
-
-  return (
-    <div className="al-panel">
-      <div className="al-header">
-        <div className="al-header-left">
-          <span className="al-header-icon"><WorldIcon name="alert" size={23}/></span>
-          <div>
-            <h2 className="al-title">{fr ? "Alertes" : "Alerts"}</h2>
-            <p className="al-subtitle">{fr ? "Bientôt disponible" : "Coming soon"}</p>
-          </div>
-        </div>
-        <button type="button" className="al-close-btn" onClick={onClose}>✕</button>
-      </div>
-
-      <div className="al-body">
-        <div className="al-empty" style={{ textAlign: "left", display: "flex", flexDirection: "column", gap: 14 }}>
-          <p style={{ fontSize: 15, fontWeight: 700, color: "#cfe6fb", margin: 0 }}>
-            <WorldIcon name="info" size={18}/> {fr ? "Cet outil arrive prochainement." : "This tool is coming soon."}
-          </p>
-          <p style={{ margin: 0, lineHeight: 1.6, color: "rgba(183,220,245,0.82)" }}>
-            {fr
-              ? "Les alertes vous permettront de définir des seuils sur les indicateurs (inflation, risque/sécurité, dette, coût de la vie, change…) et d'être prévenu dès qu'un pays franchit ces seuils."
-              : "Alerts will let you set thresholds on indicators (inflation, risk/safety, debt, cost of living, FX…) and be notified as soon as a country crosses them."}
-          </p>
-          <div>
-            <p style={{ margin: "0 0 6px", fontWeight: 600, color: "rgba(183,220,245,0.85)" }}>
-              {fr ? "Pour qui :" : "For whom:"}
-            </p>
-            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, color: "rgba(183,220,245,0.82)" }}>
-              <li>{fr ? "Analystes économiques : surveiller des pays et signaux macro à grande échelle." : "Economic analysts: monitor countries and macro signals at scale."}</li>
-              <li>{fr ? "Particuliers : suivre une destination (expatriation, voyage, investissement)." : "Individuals: track a destination (relocation, travel, investment)."}</li>
-            </ul>
-          </div>
-          <p style={{ margin: 0, fontSize: 12.5, color: "rgba(183,220,245,0.6)", lineHeight: 1.6 }}>
-            {fr
-              ? "Objectif : un suivi fiable et transparent, basé sur les mêmes sources multi-référentielles que le reste de la plateforme."
-              : "Goal: reliable, transparent monitoring built on the same multi-source data as the rest of the platform."}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+type Rule={id:string;name:string;scope:string;type:string;threshold:string;active:boolean};
+const key="wv-atlas-alert-rules-v1";
+function load():Rule[]{try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x.filter(r=>r&&typeof r.id==="string"&&typeof r.name==="string"&&typeof r.scope==="string"&&typeof r.type==="string"&&typeof r.threshold==="string"&&typeof r.active==="boolean"):[]}catch{return []}}
+export default function AlertsPanel({onClose,countryName}:{onClose:()=>void;countryName?:string}){
+ const [rules,setRules]=useState(load),[name,setName]=useState(""),[scope,setScope]=useState(countryName||"Monde"),[type,setType]=useState("Publication"),[threshold,setThreshold]=useState(""),[error,setError]=useState("");
+ function save(next:Rule[]){try{localStorage.setItem(key,JSON.stringify(next));setRules(next);setError("")}catch{setError("Stockage local indisponible.")}}
+ return <div className="wv6-tool-overlay"><section className="wv6-content wv6-tool-page"><div className="wv6-section-title"><h1>Suivi et alertes</h1><button className="wv6-icon-btn" onClick={onClose} aria-label="Fermer"><WorldIcon name="close"/></button></div><p className="wv6-muted">Règles enregistrées sur cet appareil. Aucun moteur de surveillance ni envoi automatique n’est activé.</p><form onSubmit={e=>{e.preventDefault();save([...rules,{id:crypto.randomUUID(),name:name.trim(),scope:scope.trim(),type,threshold:threshold.trim(),active:true}]);setName("");setThreshold("")}}><label>Nom du suivi<input required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label><label>Territoire ou sujet<input required maxLength={100} value={scope} onChange={e=>setScope(e.target.value)}/></label><label>Condition<select value={type} onChange={e=>setType(e.target.value)}>{["Publication","Prix","Change","Vigilance météo","Taux d’intérêt","Fiscalité"].map(t=><option key={t}>{t}</option>)}</select></label><label>Seuil ou précision (facultatif)<input maxLength={120} value={threshold} onChange={e=>setThreshold(e.target.value)}/></label><button className="wv6-primary">Enregistrer la règle</button></form>{error&&<p role="alert">{error}</p>}<h2>Mes règles locales</h2>{rules.map(rule=><div className="wv6-feature" key={rule.id}><strong>{rule.name}</strong><p>{rule.scope} · {rule.type} {rule.threshold}</p><label><input type="checkbox" checked={rule.active} onChange={e=>save(rules.map(x=>x.id===rule.id?{...x,active:e.target.checked}:x))}/> Règle active localement</label><button className="wv6-text-btn" onClick={()=>save(rules.filter(x=>x.id!==rule.id))}>Supprimer</button></div>)}</section></div>
 }
