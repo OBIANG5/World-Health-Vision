@@ -384,7 +384,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
  const zoom=(step:number)=>{interaction.current=performance.now();pose.current.zoom=clamp(pose.current.zoom+step,.82,2.4);schedule();};
  return <div className="whv-globe-shell" data-earth-renderer={textureStatus}>
   <canvas ref={canvas} className="whv-globe-canvas" role="application" tabIndex={0}
-   aria-label="Globe terrestre interactif. Glisser pour tourner, toucher un pays pour ouvrir sa fiche, flèches pour tourner, plus et moins pour zoomer."
+   aria-label="Globe terrestre interactif. Glisser pour tourner, toucher un territoire pour le sélectionner, flèches pour tourner, plus et moins pour zoomer."
    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
    onWheel={wheel} onKeyDown={keys}/>
   <div className="whv-globe-topline" aria-hidden="true"><span className="whv-globe-signal"/>WORLD VISION · TERRE INTERACTIVE</div>
@@ -395,6 +395,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
   <div className="whv-globe-zoom" aria-label="Zoom du globe">
    <button type="button" aria-label="Agrandir le globe" onClick={()=>zoom(.12)}>+</button>
    <button type="button" aria-label="Réduire le globe" onClick={()=>zoom(-.12)}>−</button>
+   <button type="button" aria-label="Recentrer le globe" onClick={()=>{interaction.current=performance.now();pose.current.lon=focus?.[0]??12;pose.current.lat=focus?.[1]??8;pose.current.zoom=1;schedule();}}>◎</button>
   </div>
   <div className="whv-globe-disclaimer">
    {textureStatus==="ready"

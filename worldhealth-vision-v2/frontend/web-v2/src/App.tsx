@@ -44,7 +44,8 @@ import "./styles/world-v4.css";
 
 import "./styles/v6a.css";
 import {currencyFallback} from "./catalog/v6Geography";
-import { V6Services, V6Profile, V6Home, V6Region, V6Watch, type ToolKey } from "./components/layout/V6Views";
+import { V6Services, V6Profile, V6Region, V6Watch, type ToolKey } from "./components/layout/V6Views";
+import ConsolidatedHome from "./components/layout/ConsolidatedHome";
 
 type Page="home"|"news"|"services"|"watch"|"profile";
 const AtlasTools=lazy(()=>import("./components/layout/AtlasTools"));
@@ -61,13 +62,13 @@ function AppContent(){
  const [section,setSection]=useState<"overview"|"compare"|"news">("overview");
  const [region,setRegion]=useState<string|null>(null);
  const [showStatRegions,setShowStatRegions]=useState(false);
- const [focus,setFocus]=useState<[number,number]>([12,8]);
+ const [focus]=useState<[number,number]>([12,8]);
  const [selectedVision,setSelectedVision]=useState<VisionId|null>(route.kind==="visions"?route.product:null);
  const [theme,setTheme]=useState(()=>localStorage.getItem("wv-v6-theme")==="light"?"light":"dark");
  const activeIso=route.kind==="country"?route.iso3:scope;
  const country=countries.find(c=>c.iso3===activeIso);
  const activeCountry=route.kind==="country";
- function go(p:Page){setPage(p);setTool(null);setRegion(null);setShowStatRegions(false);setScope(null);setSelectedVision(null);navigate({kind:"home"});}
+ function go(p:Page,keepScope=false){setPage(p);setTool(null);setRegion(null);setShowStatRegions(false);if(!keepScope)setScope(null);setSelectedVision(null);navigate({kind:"home"});}
  function openCountry(iso3:string,s:"overview"|"compare"|"news"="overview"){setScope(iso3);setRegion(null);setShowStatRegions(false);setTool(null);setPage("home");setSection(s);navigate({kind:"country",iso3});}
  function closeTool(){setTool(null);}
  function openTool(t:ToolKey){setTool(t);}
@@ -89,10 +90,10 @@ function AppContent(){
  function dismiss(){closeTool();if(routeTool)navigate({kind:"home"});}
  const home=route.kind==="home"&&displayedPage==="home"&&!region;
  const label=(a:string,b:string)=>fr?a:b;
- return <div className={"whv-page wv6 "+theme} data-wv-version="6A-atlas">
+ return <div className={"whv-page wv6 "+theme} data-wv-version="consolidated-rc1">
   <header className="wv6-header"><button className="wv6-brand" onClick={()=>go("home")}>World-Vision</button><button className="wv6-icon-btn" onClick={()=>openTool("alerts")} aria-label={label("Notifications","Notifications")}><WorldIcon name="bell" size={24}/></button></header>
   <main className="wv6-main">
-   {home&&<V6Home countries={countries} language={lang} onCountry={openCountry} onRegion={openRegion} focus={focus} setFocus={setFocus} globe={<EyeMapFrame drawerOpen={false} countries={countries} selectedCountryIso3={scope??""} onCountryClick={openCountry} focus={focus}/>} onSearch={()=>navigate({kind:"search"})} onTool={openTool} onNews={()=>go("news")} onServices={()=>go("services")} onVision={openVision} watched={watchlist}/>}
+   {home&&<ConsolidatedHome countries={countries} language={lang} onCountry={openCountry} onRegion={openRegion} onScope={setScope} renderGlobe={(iso,onPick)=><EyeMapFrame drawerOpen={false} countries={countries} selectedCountryIso3={iso} onCountryClick={onPick} focus={focus}/>} onSearch={()=>navigate({kind:"search"})} onTool={openTool} onNews={()=>activeIso?openCountry(activeIso,"news"):go("news")} onServices={()=>go("services",true)}/>}
    {displayedPage==="news"&&route.kind==="home"&&<section className="wv6-content"><small>World-Vision Today</small><h1>{label("Le monde aujourd’hui.","The world today.")}</h1><p className="wv6-muted">{label("Actualités par pays et recherche de publications.","Country news and publication discovery.")}</p><button className="wv6-row" onClick={()=>openTool("radar")}><WorldIcon name="search"/><span>Global Radar · GDELT<small>{label("Comparer les publications","Compare publications")}</small></span><WorldIcon name="arrow"/></button><h2>{label("Actualités par pays","Country news")}</h2><select aria-label={label("Choisir un pays","Choose country")} defaultValue="" onChange={e=>openCountry(e.target.value,"news")}><option value="" disabled>{label("Choisir un pays","Choose country")}</option>{countries.map(c=><option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}</select></section>}
    {displayedPage==="services"&&<V6Services language={lang} country={scope?countries.find(c=>c.iso3===scope):undefined} selected={selectedVision} onSelect={setSelectedVision} onTool={openTool} onCountry={()=>scope&&openCountry(scope)} onClear={()=>go("services")}/>}
    {displayedPage==="watch"&&route.kind==="home"&&<V6Watch countries={countries} watched={watchlist} onCountry={openCountry} onRemove={toggle} onTool={openTool}/>}
@@ -113,7 +114,7 @@ function AppContent(){
     {opened==="retirement"&&<RetirementPanel countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="advisor"&&<AdvisorPanel countries={countries} selectedIso3={activeIso??profile.homeIso3} onClose={dismiss}/>}
     {opened==="alerts"&&<AlertsPanel countryName={country?.displayName} onClose={dismiss}/>}
-    {opened&&["weather","strength","bank","tax","calendar","academy","assistant","loan"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
+    {opened&&["weather","strength","bank","tax","calendar","academy","assistant","loan","living","insee"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="compare"&&<CountryDrawer key={(activeIso??profile.homeIso3)+":compare"} open onClose={dismiss} selectedCountryIso3={activeIso??profile.homeIso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} initialSection="compare" onOpenVision={openVision} onVisionAction={openAction}/>}
    </Suspense>
   </main>
