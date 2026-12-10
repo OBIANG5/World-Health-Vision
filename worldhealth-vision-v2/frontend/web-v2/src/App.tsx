@@ -22,8 +22,9 @@ const WorldDiscovery = lazy(() => import("./components/layout/WorldDiscovery"));
 const RegionDrawer = lazy(() => import("./components/region/RegionDrawer"));
 const SourceMethodologyModal = lazy(() => import("./components/layout/SourceMethodologyModal"));
 const WatchlistPanel = lazy(() => import("./components/layout/WatchlistPanel"));
-const TravelPanel = lazy(() => import("./components/layout/TravelPanel"));
-const PurchasingPowerPanel = lazy(() => import("./components/layout/PurchasingPowerPanel"));
+const TravelVision = lazy(()=>import("./components/layout/TravelVision"));
+const ClimateVision = lazy(()=>import("./components/layout/ClimateVision"));
+const LifeVision = lazy(()=>import("./components/layout/LifeVision"));
 const DestinationScorePanel = lazy(() => import("./components/layout/DestinationScorePanel"));
 const RetirementPanel = lazy(() => import("./components/layout/RetirementPanel"));
 const RealEstatePanel = lazy(() => import("./components/layout/RealEstatePanel"));
@@ -113,21 +114,22 @@ function AppContent(){
     {opened==="sources"&&<SourceMethodologyModal onClose={dismiss}/>}
     {opened==="favorites"&&<WatchlistPanel watchedIso3s={watchlist} countries={countries} onOpenCountry={openCountry} onRemove={toggle} onClose={dismiss}/>}
     {(opened==="currency"||opened==="strength"||opened==="bank"||opened==="loan")&&<MoneyVision key={activeIso??"global"} initialTab={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
-    {opened==="travel"&&<TravelPanel countryName={country?.displayName} onClose={dismiss}/>}
+    {opened==="travel"&&<TravelVision key={activeIso??"global"} country={country} onClose={dismiss} onOpen={openTool}/>}
+    {opened==="weather"&&<ClimateVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="radar"&&<GlobalRadarPanel key={activeIso??"global"} initialSubject={country?.displayName??""} onClose={dismiss}/>}
-    {opened==="purchasing"&&<PurchasingPowerPanel initialIso3={activeIso??undefined} countries={countries} onClose={dismiss}/>}
+    {(opened==="purchasing"||opened==="living")&&<LifeVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="realestate"&&<RealEstatePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="score"&&<DestinationScorePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="retirement"&&<RetirementPanel countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="advisor"&&<AdvisorPanel countries={countries} selectedIso3={activeIso??profile.homeIso3} onClose={dismiss}/>}
     {opened==="trading"&&<TradingProcessPanel onClose={dismiss}/>}
     {opened==="alerts"&&<AlertsPanel countryName={country?.displayName} onClose={dismiss}/>}
-    {opened&&["weather","tax","calendar","academy","assistant","living","insee"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
+    {opened&&["tax","calendar","academy","assistant","insee"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="prices"&&<PriceVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="compare"&&<div className="wv6-tool-overlay"><div className="wv6-content wv6-tool-page"><ConsolidatedCompare key={activeIso??profile.homeIso3} iso3={activeIso??profile.homeIso3} countries={countries} onClose={dismiss}/></div></div>}
    </Suspense>
   </main>
-  <nav className="wv6-dock" aria-label={label("Navigation principale","Main navigation")}>{([["home",label("Explorer","Explore"),"globe"],["news",label("Actualités","News"),"news"],["services","Services","regions"],["watch",label("Suivi","Watch"),"bookmark"],["profile",label("Profil","Profile"),"user"]] as const).map(([id,name,icon])=><button key={id} type="button" aria-current={displayedPage===id?"page":undefined} onClick={()=>go(id)}><WorldIcon name={icon} size={24}/><span>{name}</span></button>)}</nav>
+  <nav className="wv6-dock" aria-label={label("Navigation principale","Main navigation")}>{([["home",label("Explorer","Explore"),"globe"],["news",label("Actualités","News"),"news"],["services","Services","regions"],["watch",label("Suivi","Watch"),"bookmark"],["profile",label("Profil","Profile"),"user"]] as const).map(([id,name,icon])=><button key={id} type="button" aria-current={(opened&&opened!=="alerts"&&opened!=="insee"?"services":displayedPage)===id?"page":undefined} onClick={()=>go(id)}><WorldIcon name={icon} size={24}/><span>{name}</span></button>)}</nav>
  </div>;
 }
 export default function App(){return <LanguageProvider><UserProfileProvider><AppContent/></UserProfileProvider></LanguageProvider>;}

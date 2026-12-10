@@ -51,8 +51,9 @@ interface PriceLevelState {
 
 const EMPTY_PRICE: PriceLevelState = { value: null, scope: "NONE", period: null, loading: false, error: null };
 
-function usePriceLevel(iso3: string | null): PriceLevelState {
+export function usePriceLevel(iso3: string | null): PriceLevelState {
   const [state, setState] = useState<PriceLevelState>(EMPTY_PRICE);
+  const [loadedIso,setLoadedIso]=useState<string|null>(null);
 
   useEffect(() => {
     if (!iso3) { setState(EMPTY_PRICE); return; }
@@ -68,7 +69,8 @@ function usePriceLevel(iso3: string | null): PriceLevelState {
         const nominal = worldBankValue(nominalOv);
         const ppp = worldBankValue(pppOv);
         if (!active) return;
-        if (nominal && ppp && ppp.value > 0) {
+        setLoadedIso(iso3);
+        if (nominal && ppp && nominal.value>0 && ppp.value > 0 && nominal.period && nominal.period===ppp.period) {
           // ratio nominal/PPA = niveau de prix (US/monde ≈ 1) → ×100 pour l'indice
           setState({
             value: (nominal.value / ppp.value) * 100,
@@ -81,6 +83,7 @@ function usePriceLevel(iso3: string | null): PriceLevelState {
         }
       } catch (err: unknown) {
         if (!active) return;
+        setLoadedIso(iso3);
         setState({ ...EMPTY_PRICE, error: err instanceof Error ? err.message : "Erreur" });
       }
     })();
@@ -88,7 +91,7 @@ function usePriceLevel(iso3: string | null): PriceLevelState {
     return () => { active = false; };
   }, [iso3]);
 
-  return state;
+  return iso3&&loadedIso!==iso3?{...EMPTY_PRICE,loading:true}:state;
 }
 
 // ---------- composant principal ----------
