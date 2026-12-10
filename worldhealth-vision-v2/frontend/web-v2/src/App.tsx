@@ -29,6 +29,7 @@ const RealEstatePanel = lazy(() => import("./components/layout/RealEstatePanel")
 const AlertsPanel = lazy(() => import("./components/layout/AlertsPanel"));
 const AdvisorPanel = lazy(() => import("./components/layout/AdvisorPanel"));
 const CurrencyPanel = lazy(() => import("./components/layout/CurrencyPanel"));
+const TradingProcessPanel = lazy(() => import("./components/layout/TradingProcessPanel"));
 
 import "./styles/mobile.css";
 import "./styles/world-editorial.css";
@@ -113,6 +114,7 @@ function AppContent(){
     {opened==="score"&&<DestinationScorePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="retirement"&&<RetirementPanel countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="advisor"&&<AdvisorPanel countries={countries} selectedIso3={activeIso??profile.homeIso3} onClose={dismiss}/>}
+    {opened==="trading"&&<TradingProcessPanel onClose={dismiss}/>}
     {opened==="alerts"&&<AlertsPanel countryName={country?.displayName} onClose={dismiss}/>}
     {opened&&["weather","strength","bank","tax","calendar","academy","assistant","loan","living","insee"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="compare"&&<CountryDrawer key={(activeIso??profile.homeIso3)+":compare"} open onClose={dismiss} selectedCountryIso3={activeIso??profile.homeIso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} initialSection="compare" onOpenVision={openVision} onVisionAction={openAction}/>}

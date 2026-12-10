@@ -4,7 +4,7 @@ import type {CountrySummary} from "../../api/types";
 import {WorldIcon,type WorldIconName} from "../ui/WorldIcon";
 import {useUserProfile,PRIORITY_LABEL,SITUATION_LABEL,type UserPriorities,type UserSituation} from "../../context/UserProfileContext";
 import {VISION_PRODUCTS,type VisionId} from "../../product/visionProducts";
-export type ToolKey="sources"|"favorites"|"currency"|"travel"|"radar"|"purchasing"|"realestate"|"score"|"retirement"|"advisor"|"alerts"|"compare"|"weather"|"strength"|"bank"|"tax"|"calendar"|"academy"|"assistant"|"loan"|"living"|"insee";
+export type ToolKey="sources"|"favorites"|"currency"|"travel"|"radar"|"purchasing"|"realestate"|"score"|"retirement"|"advisor"|"alerts"|"compare"|"weather"|"strength"|"bank"|"tax"|"calendar"|"academy"|"assistant"|"loan"|"living"|"insee"|"trading";
 type Lang="fr"|"en";
 const flag=(c:CountrySummary)=>c.iso2&&/^[A-Z]{2}$/i.test(c.iso2)?String.fromCodePoint(...c.iso2.toUpperCase().split("").map(x=>127397+x.charCodeAt(0))):"";
 const zones:[string,string,number,number,string[]][]=[["Monde","World",12,8,[]],["Afrique","Africa",19,3,["002"]],["Europe","Europe",15,48,["150"]],["Asie","Asia",95,34,["142"]],["Amérique du Nord","North America",-100,36,["021","013","029"]],["Amérique du Sud","South America",-61,-14,["005"]],["Océanie","Oceania",141,-25,["009"]]];
@@ -31,7 +31,7 @@ const catalog:Record<VisionId,{group:string;icon:WorldIconName;color:string;item
 atlas:{group:"Comprendre",icon:"globe",color:"#8db6ef",items:[["Pays, continents et sous-régions",null],["Statistiques et indicateurs",null],["Tendances historiques",null],["Projections tendancielles",null],["Comparateur multi-pays","compare"],["Classements, gouvernance, sécurité, santé",null],["Sources et méthodes","sources"],["Exports CSV et PDF",null]]},
 radar:{group:"Comprendre",icon:"search",color:"#b5bec8",items:[["Recherche de publications","radar"],["Comparateur d’articles","radar"],["Archives GDELT et dossiers de preuves","radar"]]},
 money:{group:"Argent",icon:"wallet",color:"#d4b477",items:[["Convertisseur de devises","currency"],["Historique du change","currency"],["Pouvoir d’achat","purchasing"],["Conseiller économique","advisor"],["Force des monnaies","strength"],["Système bancaire","bank"],["Simulateur de crédit","loan"],["Frais de transfert — prévu",null]]},
-trading:{group:"Argent",icon:"markets",color:"#8db6ef",items:[["Forex, indices, calendrier économique",null],["Banques centrales","bank"],["Force relative des devises","strength"],["Corrélations, volatilité",null],["Journal et risque",null]]},
+trading:{group:"Argent",icon:"markets",color:"#8db6ef",items:[["Briefing, événements, thèses et outils","trading"],["Banques centrales","bank"],["Force relative des devises","strength"],["Corrélations, volatilité",null],["Processus MTA et gestion du risque","trading"]]},
 brvm:{group:"Argent",icon:"bars",color:"#a4c7a2",items:[["Cours, historiques, dividendes",null],["Entreprises et portefeuilles",null],["BRVM / BVMAC selon couverture",null]]},
 tourism:{group:"Voyager",icon:"compass",color:"#92baf1",items:[["Préparer un voyage","travel"],["Score de destination","score"],["Expatriation et retraite","retirement"],["Immobilier","realestate"],["Coût de la vie","purchasing"],["Météo et climat","weather"],["Jours fériés et ponts","calendar"],["Sécurité et conditions d’entrée",null]]},
 transport:{group:"Voyager",icon:"plane",color:"#92baf1",items:[["Rechercher un vol","travel"],["Trains, bus — prévu",null],["Comparaison de trajets et alertes",null]]},
