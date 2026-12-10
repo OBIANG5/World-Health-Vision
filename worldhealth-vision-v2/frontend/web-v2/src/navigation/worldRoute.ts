@@ -13,6 +13,7 @@ export type WorldRoute =
   | { kind: "home" }
   | { kind: "visions"; product: VisionId }
   | { kind: "country"; iso3: string }
+  | { kind: "territory"; level: "region" | "continent"; code: string }
   | { kind: "sources" }
   | { kind: "radar" }
   | { kind: "money" }
@@ -20,6 +21,9 @@ export type WorldRoute =
   | { kind: "search" }
   | { kind: "invalid" };
 
+const geographicCodes = new Set(["002","009","142","150","NORTH-AMERICA","005","015","011","017","014","018","021","013","029","143","145","151","154","155","030","035","034","039","053","054","057","061"]);
+const continentCodes = new Set(["002","009","142","150","NORTH-AMERICA","005"]);
+const validTerritory = (code:string,level:string) => level === "continent" ? continentCodes.has(code) : level === "region" && geographicCodes.has(code) && (!continentCodes.has(code) || code === "005");
 const knownVisionIds = new Set<string>(VISION_PRODUCTS.map((product) => product.id));
 export const isVisionId = (id: string): id is VisionId => knownVisionIds.has(id);
 
@@ -35,6 +39,11 @@ export function parseWorldRoute(search: string): WorldRoute {
     const iso3 = (params.get("iso3") ?? "").toUpperCase();
     return /^[A-Z]{3}$/.test(iso3) ? { kind: "country", iso3 } : { kind: "invalid" };
   }
+  if (view === "territory") {
+    const code=params.get("code")??"", level=params.get("level");
+    if ((level==="continent"||level==="region")&&validTerritory(code,level)) return {kind:"territory",code,level};
+    return {kind:"invalid"};
+  }
   if (view === "sources" || view === "radar" || view === "money" || view === "tourism" || view === "search") {
     return { kind: view };
   }
@@ -46,6 +55,8 @@ export function urlForWorldRoute(currentUrl: string, next: WorldRoute): string {
   url.searchParams.delete("wv");
   url.searchParams.delete("iso3");
   url.searchParams.delete("product");
+  url.searchParams.delete("code");
+  url.searchParams.delete("level");
   switch (next.kind) {
     case "home":
       break;
@@ -58,6 +69,9 @@ export function urlForWorldRoute(currentUrl: string, next: WorldRoute): string {
       url.searchParams.set("wv", "country");
       url.searchParams.set("iso3", next.iso3);
       break;
+    case "territory":
+      if(!validTerritory(next.code,next.level)) throw new Error("Invalid geographic route");
+      url.searchParams.set("wv","territory");url.searchParams.set("level",next.level);url.searchParams.set("code",next.code);break;
     case "money":
     case "tourism":
     case "sources":

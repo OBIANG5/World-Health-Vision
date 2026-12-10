@@ -1116,9 +1116,11 @@ export default function CountryDrawer({
   const fr = lang === "fr";
   const [activeTab, setActiveTab] = useState<DrawerTab>("economy");
   const [activeSection, setActiveSection] = useState<CountrySection>(initialSection);
+  const [focusIndicator,setFocusIndicator]=useState<string|null>(null);
   const countryBodyRef = useRef<HTMLDivElement>(null);
   function navigateToSection(section: CountrySection) {
     setActiveSection(section);
+    setFocusIndicator(null);
     // A chosen section must start below the sticky country navigation;
     // otherwise users may land mid-article after switching from long data tabs.
     const body = countryBodyRef.current;
@@ -1303,7 +1305,7 @@ export default function CountryDrawer({
           identity; news never precedes the actual country profile. */}
       <div className="country-drawer-body" ref={countryBodyRef}>
         <CountryGeographicHero key={selectedCountryIso3}
-          iso3={selectedCountryIso3} country={selectedCountry} language={lang}
+          iso3={selectedCountryIso3} country={countryReference} language={lang}
           onCompare={() => navigateToSection("compare")}
           onNews={() => navigateToSection("news")}
           onFollow={onToggleWatch} followed={watched} onAlerts={()=>onVisionAction("alerts")}
@@ -1313,11 +1315,9 @@ export default function CountryDrawer({
           aria-label={fr ? "Rubriques de la fiche pays" : "Country profile sections"}>
           {([
             ["overview", fr ? "Aperçu" : "Overview"],
-            ["life",fr?"Ma vie ici":"My life here"],["travel",fr?"Voyager":"Travel"],
             ["data", fr ? "Données" : "Data"],
-            ["news", fr ? "Actualités" : "News"],
-            ["services", fr ? "Services" : "Services"],
-            ["sources", fr ? "Sources" : "Sources"],
+            ["life",fr?"Ma vie ici":"My life here"],["travel",fr?"Voyager":"Travel"],
+            ["news", fr ? "Actus" : "News"],
           ] as const).map(([section, label]) => (
             <button key={section} type="button" data-section={section}
               className={`whv-country-section-tab${activeSection === section ? " is-selected" : ""}`}
@@ -1327,9 +1327,7 @@ export default function CountryDrawer({
                 if (section === "data" && !["economy", "health", "governance", "markets", "forecasts"].includes(activeTab)) {
                   setActiveTab("economy");
                 }
-                if (section === "services" && activeTab !== "safety" && activeTab !== "fx") {
-                  setActiveTab("safety");
-                }
+
               }}>
               {label}
             </button>
@@ -1367,9 +1365,96 @@ export default function CountryDrawer({
 
           {activeSection==="life"&&<section className="wv6-feature"><h3>Ma vie ici · {displayName}</h3>{([["Pouvoir d’achat","purchasing","wallet"],["Mon score de destination","score","target"],["Conseiller économique","advisor","advisor"],["Immobilier","realestate","building"],["Retraite et expatriation","retirement","home"]] as const).map(([n,a,i])=><button key={a} className="wv6-row" onClick={()=>onVisionAction(a)}><WorldIcon name={i}/><span>{n}</span><WorldIcon name="arrow"/></button>)}</section>}
           {activeSection==="travel"&&<section className="wv6-feature"><h3>Voyager · {displayName}</h3>{([["Vols et trajets","travel","plane"],["Météo et climat","weather","compass"],["Jours fériés","calendar","book"],["Budget et pouvoir d’achat","purchasing","wallet"]] as const).map(([n,a,i])=><button key={a} className="wv6-row" onClick={()=>onVisionAction(a)}><WorldIcon name={i}/><span>{n}</span><WorldIcon name="arrow"/></button>)}</section>}
-          {activeSection === "overview" && <section className="whv-country-overview" aria-labelledby="whv-country-overview-heading"><div className="wv6-quick wv6-country-quick"><button onClick={()=>onVisionAction("weather")}><WorldIcon name="compass" size={25}/><span>Météo et climat</span></button><button onClick={()=>onVisionAction("currency")}><WorldIcon name="wallet" size={25}/><span>{selectedCountry?.currencyCode??"Monnaie"}</span></button></div><button className="wv6-row" onClick={()=>onVisionAction("score")}><WorldIcon name="target" size={26} style={{color:"#a4c7a2"}}/><span>Mon score de destination<small>Selon mes priorités · ouvrir le classement</small></span><WorldIcon name="arrow"/></button><h3 className="wv6-country-explore">{fr?"Explorer":"Explore"} {displayName}</h3><div className="wv6-tile-grid">{([
-["Économie","Economy","bars","data","economy"],["Population","Population","users","data","economy"],["Monnaie et argent","Money","wallet","services","fx"],["Tourisme","Tourism","plane","services","safety"],["Éducation","Education","cap","data","health"],["Santé","Health","heart","data","health"],["Prix et coût de la vie","Cost of living","basket","services","fx"],["Actualités","News","news","news","economy"],["Tendances historiques","Historical trends","markets","data","economy"],["Gouvernance","Governance","building","data","governance"],["Sécurité","Safety","shield","services","safety"],["Marchés","Markets","markets","data","markets"]] as const).map(([a,b,icon,s,t],i)=><button type="button" key={a} style={{"--tile-accent":["#8db6ef","#99b9af","#d4b477","#92baf1","#b5a3e4","#e6a2a3","#d2b88a","#b5bec8","#a4c7a2","#bda9a0","#a3b8d2","#8db6ef"][i]} as React.CSSProperties} onClick={()=>{if(a==="Prix et coût de la vie"){onVisionAction("purchasing");return;}if(a==="Monnaie et argent"){onVisionAction("currency");return;}if(a==="Tourisme"){navigateToSection("travel");return;}setActiveTab(t);navigateToSection(s);}}><WorldIcon name={icon} size={25}/><span>{fr?a:b}</span></button>)}{([["Système bancaire","bank","building"],["Fiscalité","tax","book"],["Climat et environnement","weather","compass"],["Jours fériés","calendar","book"]] as const).map(([n,a,i])=><button key={a} onClick={()=>onVisionAction(a)} style={{"--tile-accent":"#d4b477"} as React.CSSProperties}><WorldIcon name={i} size={25}/><span>{n}</span></button>)}</div><button className="wv6-text-btn" onClick={()=>navigateToSection("services")}>{fr?"Voir tous les services pour ":"All services for "}{displayName}</button>
+          {activeSection === "overview" && <section className="whv-country-overview wv-final-country-overview" aria-label={fr?"Aperçu":"Overview"}>
+            <div className="wv-final-country-stats"><button onClick={()=>onVisionAction("weather")}><WorldIcon name="compass" size={19}/><small>{countryReference?.capitalCity??"—"}</small><strong>{fr?"Climat":"Climate"}</strong><small>{fr?"Air · saisons · vigilance":"Air · seasons · warnings"}</small></button><button onClick={()=>onVisionAction("currency")}><WorldIcon name="wallet" size={19}/><small>{fr?"Monnaie":"Currency"}</small><strong>{countryReference?.currencyCode??"—"}</strong><small>{fr?"Convertir · évolution":"Convert · trends"}</small></button></div>
+            <div className="wv-final-country-heading"><h3>{fr?"Les chiffres essentiels":"Essential figures"}</h3><button onClick={()=>navigateToSection("data")}>{fr?"Tout voir ›":"See all ›"}</button></div>
+            <div className="wv-final-key-stats">{([["SP.POP.TOTL","Population","Population"],["FP.CPI.TOTL.ZG","Inflation","Inflation"],["minimum-wage","Salaire minimum / mois","Minimum wage / month"],["fixed-internet-price","Internet fixe / mois","Fixed Internet / month"]] as const).map(([code,f,e])=>{const lens=allLenses.find(x=>x.indicatorCode===code);return <button key={code} type="button" onClick={()=>{navigateToSection("data");setFocusIndicator(code);}}><small>{fr?f:e}</small><strong>{lens?fmtCompact(lens.latestComparableValue,lens.unitLabel):"—"}</strong><small>{lens?.latestPeriodLabel??(loading?(fr?"Chargement…":"Loading…"):(fr?"Non disponible":"Unavailable"))}</small><span><WorldIcon name="markets" size={13}/> {fr?"Détails":"Details"}</span></button>;})}</div>
+            <p className="wv6-muted">{fr?"Périodes et sources au clic. Les valeurs non vérifiées restent indisponibles.":"Periods and sources on click. Unverified values remain unavailable."}</p>
+            <div className="wv-final-destination"><div><small>{fr?"MES DESTINATIONS":"MY DESTINATIONS"}</small><strong>{fr?"Ce pays me correspond-il ?":"Is this country right for me?"}</strong></div><button onClick={()=>onVisionAction("score")}><WorldIcon name="target" size={17}/> {fr?"Calculer":"Calculate"}</button><small>{fr?"Modifier mes priorités":"Edit my priorities"}</small></div>
+            <h3>{fr?"Vivre, voyager, entreprendre":"Live, travel, do business"}</h3>
+            {([["Combien me permettraient mes revenus ?","What can my income afford?","Pouvoir d’achat · logement · retraite","Purchasing power · housing · retirement","home",()=>navigateToSection("life")],["Voyager dans ce pays","Travel to this country","Vols · saisons · sites à découvrir","Flights · seasons · sights","plane",()=>navigateToSection("travel")],["Entreprendre dans ce pays","Do business in this country","TVA · financement · fiscalité · douanes","VAT · financing · tax · customs","building",()=>onVisionAction("tax")],["Prix de la vie quotidienne","Everyday prices","Prix moyens · panier · carburant","Average prices · basket · fuel","basket",()=>onOpenVision("price")],["Jours fériés","Public holidays","Calendrier et comparaison","Calendar and comparison","book",()=>onVisionAction("calendar")],["Santé et éducation","Health and education","Indicateurs, espérance de vie et sources","Indicators, life expectancy and sources","heart",()=>{setActiveTab("health");navigateToSection("data");}],["Commerce international","International trade","Importations, exportations et partenaires","Imports, exports and partners","bars",()=>{setActiveTab("economy");navigateToSection("data");}]] as const).map(([f,e,subF,subE,i,action])=><button className="wv-final-country-row" key={f} onClick={action}><span className="wv-final-miniicon"><WorldIcon name={i} size={22}/></span><span><strong>{fr?f:e}</strong><small>{fr?subF:subE}</small></span><WorldIcon name="arrow" size={16}/></button>)}
+            {["GAB","SEN","CIV","CMR","COG","CAF","TCD","GNQ","BEN","BFA","MLI","NER","TGO","GNB"].includes(selectedCountryIso3)&&<button className="wv-final-country-row" onClick={()=>onOpenVision("brvm")}><span className="wv-final-miniicon"><WorldIcon name="building" size={22}/></span><span><strong>{["GAB","CMR","COG","CAF","TCD","GNQ"].includes(selectedCountryIso3)?"BVMAC":"BRVM"}</strong><small>{fr?"Marché régional africain":"Regional African market"}</small></span><WorldIcon name="arrow" size={16}/></button>}
+          </section>}
+
+                    {activeSection === "sources" && <section aria-label={fr ? "Sources du pays" : "Country sources"}>
             <div className="whv-country-section-heading">
+              <span className="whv-country-section-kicker">{fr ? "PROVENANCE ET MÉTHODES" : "PROVENANCE AND METHODS"}</span>
+              <h3>{fr ? "Sources du pays" : "Country sources"}</h3>
+              <p>{fr
+                ? "Sources locales, nationales, régionales et internationales. Les institutions répertoriées ne signifient pas automatiquement que des données ont été collectées."
+                : "Local, national, regional and international sources. A listed institution does not imply that its data has been collected."}</p>
+            </div>
+            <CountryLocalEvidencePanel key={selectedCountryIso3}
+              iso3={selectedCountryIso3}
+              enabled={open && activeSection === "sources" && selectedCountryIso3 !== "-99"}
+              lang={lang}
+            />
+          </section>}
+
+          {activeSection === "news" && <section className="wv3-news-with-follow" aria-label={fr ? "Actualités du pays et suivi" : "Country news and following"}>
+            <div className="wv3-news-follow-bar">
+              <div><strong>{fr ? `Actualités de ${displayName}` : `${displayName} news`}</strong>
+                <p>{fr
+                  ? "Retrouvez les dossiers datés et leurs sources. Les notifications automatiques de Watch Vision sont en préparation."
+                  : "Read dated reports and their sources. Automated Watch Vision notifications are planned."}</p>
+              </div>
+              {onToggleWatch && <button type="button" onClick={onToggleWatch}
+                aria-pressed={watched}><WorldIcon name="star" size={17}/>
+                {watched ? (fr ? "Pays enregistré" : "Country saved")
+                  : (fr ? "Enregistrer ce pays" : "Save this country")}
+              </button>}
+            </div>
+            <button className="wv6-row" onClick={()=>onVisionAction("radar")}><WorldIcon name="search"/><span>Global Radar · GDELT<small>Rechercher et confronter les publications de {displayName}</small></span><WorldIcon name="arrow"/></button><CountryNewsPanel key={selectedCountryIso3} iso3={selectedCountryIso3} locale={lang}/>
+          </section>}
+
+          {activeSection === "data" && <section className="whv-country-data" aria-label={fr ? "Données du pays" : "Country data"}>
+            {focusIndicator&&<div className="wv6-feature"><button className="wv6-text-btn" onClick={()=>setFocusIndicator(null)}>{fr?"‹ Tous les indicateurs":"‹ All indicators"}</button>{(()=>{const lens=allLenses.find(x=>x.indicatorCode===focusIndicator);return lens?<IndicatorDetailPanel key={lens.lensCode} lens={lens} iso3={selectedCountryIso3} lang={lang}/>:<p>{fr?"Aucune observation vérifiable chargée pour cet indicateur.":"No verified observation loaded for this indicator."}</p>;})()}</div>}
+            <button className="wv6-text-btn" onClick={()=>navigateToSection("sources")}>{fr?"Sources et méthodes":"Sources and methods"}</button>
+            <div className="whv-country-section-heading">
+              <span className="whv-country-section-kicker">{fr ? "INDICATEURS ET TENDANCES" : "INDICATORS AND TRENDS"}</span>
+              <h3>{fr ? "Données du pays" : "Country data"}</h3>
+              <p>{fr
+                ? "Les chiffres sont classés par domaine. Leur période, leur source et leur statut doivent rester visibles."
+                : "Figures are grouped by subject, with their period, source and status visible."}</p>
+            </div>
+            <div className="whv-country-data-subnav" aria-label={fr ? "Domaines de données" : "Data categories"}>
+              {(["economy", "health", "governance", "markets", "forecasts"] as const)
+                .map(tab => <button key={tab} type="button"
+                  className={`whv-country-data-subtab${activeTab === tab ? " is-selected" : ""}`}
+                  aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}>
+                  {fr ? TAB_LABELS[tab] : ({
+                    economy: "Economy", health: "Health", governance: "Public finance",
+                    markets: "Markets", forecasts: "Forecasts",
+                  } as const)[tab]}
+                </button>)}
+            </div>
+            {!loading && (economicSnapshot || relativeCostSnapshot) ? <div className="drawer-tab-content">
+              {activeTab === "economy" && <IndicatorTabView
+                lenses={economyLenses} iso3={selectedCountryIso3} lang={lang}
+                title={fr ? "Indicateurs macroéconomiques" : "Macroeconomic indicators"}
+                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
+              {activeTab === "health" && <IndicatorTabView
+                lenses={healthLenses} iso3={selectedCountryIso3} lang={lang}
+                title={fr ? "Santé et développement humain" : "Health and human development"}
+                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
+              {activeTab === "governance" && <IndicatorTabView
+                lenses={governanceLenses} iso3={selectedCountryIso3} lang={lang}
+                title={fr ? "Finances publiques et gouvernance" : "Public finance and governance"}
+                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
+              {activeTab === "markets" && <IndicatorTabView
+                lenses={marketsLenses} iso3={selectedCountryIso3} lang={lang}
+                title={fr ? "Marchés et investissement" : "Markets and investment"}
+                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
+              {activeTab === "forecasts" && <ForecastsTab
+                allEconomicLenses={allEconomicLenses} iso3={selectedCountryIso3} lang={lang} />}
+            </div> : <div className="whv-country-profile-reference-empty" role="status">
+              <strong>{loading ? t(lang, "chargementFiche") :
+                fr ? "État des données non vérifiable actuellement" : "Data cannot currently be verified"}</strong>
+              <p>{fr
+                ? "Les catégories restent accessibles mais leurs valeurs attendent une réponse réelle des services. Aucun chiffre de démonstration ne remplace les données du pays."
+                : "Categories remain accessible but their figures require real services. Demo values never replace a country's actual data."}</p>
+            </div>}
+            <details className="wv-final-legacy-details"><summary>{fr?"Repères, informations et services complémentaires":"Additional reference information and services"}</summary><div className="whv-country-section-heading">
               <span className="whv-country-section-kicker">
                 {fr ? "REPÈRES ET PROFIL" : "COUNTRY REFERENCE"}
               </span>
@@ -1486,84 +1571,7 @@ export default function CountryDrawer({
                 <span className="whv-country-overview-arrow" aria-hidden="true">↗</span>
               </button>)}
             </div>
-          </section>}
-
-          {activeSection === "sources" && <section aria-label={fr ? "Sources du pays" : "Country sources"}>
-            <div className="whv-country-section-heading">
-              <span className="whv-country-section-kicker">{fr ? "PROVENANCE ET MÉTHODES" : "PROVENANCE AND METHODS"}</span>
-              <h3>{fr ? "Sources du pays" : "Country sources"}</h3>
-              <p>{fr
-                ? "Sources locales, nationales, régionales et internationales. Les institutions répertoriées ne signifient pas automatiquement que des données ont été collectées."
-                : "Local, national, regional and international sources. A listed institution does not imply that its data has been collected."}</p>
-            </div>
-            <CountryLocalEvidencePanel key={selectedCountryIso3}
-              iso3={selectedCountryIso3}
-              enabled={open && activeSection === "sources" && selectedCountryIso3 !== "-99"}
-              lang={lang}
-            />
-          </section>}
-
-          {activeSection === "news" && <section className="wv3-news-with-follow" aria-label={fr ? "Actualités du pays et suivi" : "Country news and following"}>
-            <div className="wv3-news-follow-bar">
-              <div><strong>{fr ? `Actualités de ${displayName}` : `${displayName} news`}</strong>
-                <p>{fr
-                  ? "Retrouvez les dossiers datés et leurs sources. Les notifications automatiques de Watch Vision sont en préparation."
-                  : "Read dated reports and their sources. Automated Watch Vision notifications are planned."}</p>
-              </div>
-              {onToggleWatch && <button type="button" onClick={onToggleWatch}
-                aria-pressed={watched}><WorldIcon name="star" size={17}/>
-                {watched ? (fr ? "Pays enregistré" : "Country saved")
-                  : (fr ? "Enregistrer ce pays" : "Save this country")}
-              </button>}
-            </div>
-            <button className="wv6-row" onClick={()=>onVisionAction("radar")}><WorldIcon name="search"/><span>Global Radar · GDELT<small>Rechercher et confronter les publications de {displayName}</small></span><WorldIcon name="arrow"/></button><CountryNewsPanel key={selectedCountryIso3} iso3={selectedCountryIso3} locale={lang}/>
-          </section>}
-
-          {activeSection === "data" && <section className="whv-country-data" aria-label={fr ? "Données du pays" : "Country data"}>
-            <div className="whv-country-section-heading">
-              <span className="whv-country-section-kicker">{fr ? "INDICATEURS ET TENDANCES" : "INDICATORS AND TRENDS"}</span>
-              <h3>{fr ? "Données du pays" : "Country data"}</h3>
-              <p>{fr
-                ? "Les chiffres sont classés par domaine. Leur période, leur source et leur statut doivent rester visibles."
-                : "Figures are grouped by subject, with their period, source and status visible."}</p>
-            </div>
-            <div className="whv-country-data-subnav" aria-label={fr ? "Domaines de données" : "Data categories"}>
-              {(["economy", "health", "governance", "markets", "forecasts"] as const)
-                .map(tab => <button key={tab} type="button"
-                  className={`whv-country-data-subtab${activeTab === tab ? " is-selected" : ""}`}
-                  aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}>
-                  {fr ? TAB_LABELS[tab] : ({
-                    economy: "Economy", health: "Health", governance: "Public finance",
-                    markets: "Markets", forecasts: "Forecasts",
-                  } as const)[tab]}
-                </button>)}
-            </div>
-            {!loading && (economicSnapshot || relativeCostSnapshot) ? <div className="drawer-tab-content">
-              {activeTab === "economy" && <IndicatorTabView
-                lenses={economyLenses} iso3={selectedCountryIso3} lang={lang}
-                title={fr ? "Indicateurs macroéconomiques" : "Macroeconomic indicators"}
-                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
-              {activeTab === "health" && <IndicatorTabView
-                lenses={healthLenses} iso3={selectedCountryIso3} lang={lang}
-                title={fr ? "Santé et développement humain" : "Health and human development"}
-                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
-              {activeTab === "governance" && <IndicatorTabView
-                lenses={governanceLenses} iso3={selectedCountryIso3} lang={lang}
-                title={fr ? "Finances publiques et gouvernance" : "Public finance and governance"}
-                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
-              {activeTab === "markets" && <IndicatorTabView
-                lenses={marketsLenses} iso3={selectedCountryIso3} lang={lang}
-                title={fr ? "Marchés et investissement" : "Markets and investment"}
-                emptyMsg={fr ? "Aucun indicateur publiable dans cette catégorie." : "No publishable indicators in this category."} />}
-              {activeTab === "forecasts" && <ForecastsTab
-                allEconomicLenses={allEconomicLenses} iso3={selectedCountryIso3} lang={lang} />}
-            </div> : <div className="whv-country-profile-reference-empty" role="status">
-              <strong>{loading ? t(lang, "chargementFiche") :
-                fr ? "État des données non vérifiable actuellement" : "Data cannot currently be verified"}</strong>
-              <p>{fr
-                ? "Les catégories restent accessibles mais leurs valeurs attendent une réponse réelle des services. Aucun chiffre de démonstration ne remplace les données du pays."
-                : "Categories remain accessible but their figures require real services. Demo values never replace a country's actual data."}</p>
-            </div>}
+          </details>
           </section>}
 
           {activeSection === "compare" && <section className="whv-country-compare">

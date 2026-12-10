@@ -156,8 +156,10 @@ export default function CountryGeographicHero({
   const viewport=useMemo(()=>map.kind==="ready"?
     geography(map.feature,map.allFeatures,zoom):null,[map,zoom]);
   const display=country?.displayName??iso3;
+  const flag=country?.iso2&&/^[A-Z]{2}$/i.test(country.iso2)?String.fromCodePoint(...country.iso2.toUpperCase().split("").map(x=>127397+x.charCodeAt(0))):"";
   return <section className="wv3-geo-hero wv4-geo-hero" aria-label={fr
       ?`Territoire et identité de ${display}`:`Geography and identity of ${display}`}>
+    <div className="wv-final-title"><h1>{display} <span>{flag}</span></h1><small>{fr?"PAYS":"COUNTRY"}</small></div>
     <div className="wv3-country-map wv4-country-map" role="group" aria-label={fr
       ?`Carte contextuelle de ${display}`:`Context map of ${display}`}>
       <div className="wv3-map-topline wv4-map-topline">
@@ -186,7 +188,7 @@ export default function CountryGeographicHero({
           <g className="wv4-country-border-focus">
             {viewport.selected.map((d,i)=><path key={i} d={d}
               fill="rgba(255,255,255,.07)" fillRule="evenodd"
-              stroke="#f0f0f0" strokeWidth="2.8"
+              stroke="#f2e0ac" strokeWidth="1.7"
               vectorEffect="non-scaling-stroke"/>)}
           </g>
           <g className="wv4-country-border-glow" pointerEvents="none">
@@ -198,7 +200,7 @@ export default function CountryGeographicHero({
           <circle cx={viewport.selectedCenterX} cy={viewport.selectedCenterY}
             r="4" fill="#efffff" stroke="#03bed1" strokeWidth="2" opacity=".75"/>
         </svg>
-        <span className="wv4-country-map-name" aria-hidden="true">{display.toLocaleUpperCase(language)}</span>
+
         
       </div>:<div className="wv3-map-unavailable" role="status">
         <WorldIcon name="map" size={34}/>
@@ -221,11 +223,11 @@ export default function CountryGeographicHero({
     </div>
     <div className="wv3-country-identity wv4-country-identity">
       <span className="wv3-eyebrow">{fr?"EXPLORER LE PAYS":"EXPLORE COUNTRY"} <span aria-hidden="true">/</span> {iso3}</span>
-      <h2>{display}</h2>
+
       <p className="wv4-country-region">{country?.regionName??(fr?"Territoire à découvrir":"Explore this territory")}</p>
       <dl>
-        {country?.capitalCity&&<div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country.capitalCity}</dd></div>}
-        {country?.currencyCode&&<div><dt>{fr?"Monnaie":"Currency"}</dt><dd>{country.currencyCode}</dd></div>}
+        <div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country?.capitalCity??"—"}</dd></div>
+        <div><dt>{fr?"Monnaie":"Currency"}</dt><dd>{country?.currencyCode??"—"}</dd></div>
       {country&&<div><dt>{fr?"Région":"Region"}</dt><dd>{geoEntry(country)?geoName(geoEntry(country)!.subregion,language):country.subregionName??country.regionName??"—"}</dd></div>}</dl>
       <div className="wv3-country-key-actions">
         <button type="button" onClick={onCompare}><WorldIcon name="scale" size={17}/>{fr?"Comparer":"Compare"}</button>

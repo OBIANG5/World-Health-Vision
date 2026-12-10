@@ -80,3 +80,46 @@ html,body,#root{font-family:Geist,-apple-system,BlinkMacSystemFont,Arial,sans-se
 .wv-final-source-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px;padding:12px 0}
 .wv-final-source-row>div{flex:1;min-width:0}.wv-final-source-row small{display:block;overflow-wrap:anywhere}.wv-final-source-row>strong{white-space:nowrap}
 .wv-final-compare button:disabled{opacity:.5;cursor:default}
+
+/* RC3 — reference country hierarchy and responsive viewport layout. */
+.wv-final-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.wv6 .wv-final-title h1{font-size:23px;margin:0;line-height:1.15;letter-spacing:-.7px;overflow-wrap:anywhere}
+.wv-final-title small{font-size:10px!important;letter-spacing:1px;flex-shrink:0}
+.whv-page.wv6 .country-drawer{inset:58px 0 0!important}
+.whv-page.wv6 .country-drawer-body{max-width:800px!important;padding:4px 16px calc(105px + env(safe-area-inset-bottom))!important}
+.whv-page.wv6 .wv4-geo-hero{gap:7px!important}
+.wv6 .country-drawer .wv-final-title{order:-1}
+.whv-page.wv6 .wv4-country-map-surface{height:auto!important;aspect-ratio:2.11}
+.wv6 .country-drawer .wv4-map-attribution{position:absolute!important;bottom:4px!important;left:8px!important;margin:0!important;color:#fff!important;font-size:9px!important;text-shadow:0 1px 3px #000;background:none!important}
+.whv-page.wv6 .wv4-country-identity dl{margin:0!important;padding:0!important;grid-template-columns:1fr .65fr 1.25fr!important}
+.wv6 .country-drawer .wv4-country-identity dl dd{font-size:13px!important;overflow-wrap:anywhere}
+.whv-page.wv6 .wv3-country-key-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important}
+.whv-page.wv6 .wv3-country-key-actions button,.whv-page.wv6 .wv3-country-key-actions button:last-child{order:0;background:var(--surface)!important;color:var(--fg)!important;border-color:var(--line)!important;font-size:12px!important;padding:6px 3px!important;min-height:44px!important;min-width:0}
+.whv-page.wv6 .wv3-country-key-actions button:nth-child(2){order:-1}
+.whv-page.wv6 .whv-country-section-nav{position:relative!important;top:auto!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px!important;padding:7px 0 9px!important;margin:0!important;border:0!important}
+.whv-page.wv6 .whv-country-section-tab{font-size:11.5px!important;min-height:44px!important;padding:4px 2px!important;border-radius:9px!important;background:var(--surface)!important;color:var(--muted)!important;white-space:normal!important;line-height:1.1!important}
+.whv-page.wv6 .whv-country-section-tab.is-selected{background:var(--fg)!important;color:var(--bg)!important}
+.wv-final-country-stats,.wv-final-key-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.wv-final-country-stats button,.wv-final-key-stats button,.wv-final-key-stats>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:13px;min-width:0;min-height:75px;color:var(--fg)}
+.wv-final-country-stats strong,.wv-final-key-stats strong{font-size:21px;letter-spacing:-.7px;overflow-wrap:anywhere;line-height:1.1}
+.wv-final-key-stats button span{font-size:10px;display:flex;gap:4px;align-items:center;color:var(--muted)}
+.wv-final-country-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0 7px}
+.wv-final-country-heading h3,.wv-final-country-overview>h3{font-size:16px;margin:8px 0;color:var(--fg)}
+.wv-final-country-heading button,.wv-final-back{border:0;background:none;color:var(--muted);font-size:12px;min-height:44px}
+.wv-final-destination{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0 16px}
+.wv-final-destination div{min-width:0}.wv-final-destination div>*{display:block}.wv-final-destination div strong{font-size:14px;margin-top:3px}.wv-final-destination>small{grid-column:1/-1}
+.wv-final-destination button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;min-height:44px;display:flex;align-items:center;gap:5px;padding:8px}
+.wv-final-country-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);min-height:60px;padding:12px 0;color:var(--fg)}
+.wv-final-country-row>span:nth-child(2){flex:1;min-width:0}.wv-final-country-row strong,.wv-final-country-row small{display:block;overflow-wrap:anywhere}.wv-final-country-row strong{font-size:14px;line-height:1.3}.wv-final-country-row small{font-size:11px;margin-top:4px}
+.wv-final-miniicon{display:grid;place-items:center;background:var(--surface);border-radius:10px;width:40px;height:40px;flex-shrink:0;color:#b5c5ce}
+.wv-final-legacy-details{margin-top:20px}.wv-final-legacy-details summary{cursor:pointer;min-height:44px;padding:12px 0}
+.wv-final-region-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0}
+.wv-final-region-tabs button{min-height:44px;min-width:0;background:var(--surface);color:var(--fg);border:0;border-radius:9px;font-size:12px}
+.wv-final-region-tabs button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.wv-final-member-search{width:100%;min-width:0}
+.wv6 .wv6-main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.wv6 .wv6-dock button{min-height:51px;font-size:10px}
+.wv6 .wv-final-compare-grid{min-width:0}
+@media(max-width:350px){.whv-page.wv6 .country-drawer-body{padding-inline:12px!important}.whv-page.wv6 .whv-country-section-tab{font-size:10px!important}.whv-page.wv6 .wv3-country-key-actions button{font-size:11px!important}.wv6 .wv6-dock button{font-size:9px}}
+@media(min-width:900px){.wv6-home.wv-final-home{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px 24px;align-items:start}.wv-final-search{grid-column:1/-1}.wv-final-stage{grid-column:1;grid-row:2/10;width:100%;max-width:540px;margin:0}.wv-final-attribution{grid-column:1;grid-row:10}.wv-final-modes,.wv-final-hint,.wv-final-mode-actions,.wv-final-context,.wv-final-section,.wv-final-quick,.wv-final-today{grid-column:2}.wv6 .wv-final-quick button{min-height:64px}.wv-final-title h1{font-size:27px!important}}
+@media(max-height:500px) and (orientation:landscape){.wv6 .wv6-dock{bottom:4px}.wv6 .wv6-dock button{min-height:44px}.wv-final-geography{max-height:70vh;overflow:auto}}

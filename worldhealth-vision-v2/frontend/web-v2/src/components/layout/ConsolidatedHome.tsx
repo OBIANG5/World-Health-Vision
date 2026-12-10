@@ -13,7 +13,7 @@ type Props = {
   countries: CountrySummary[]; language: Lang;
   renderGlobe: (iso3: string, onPick: (iso3: string) => void) => ReactNode;
   onCountry: (iso3: string) => void;
-  onRegion: (code: string) => void;
+  onRegion: (code: string, level: "region" | "continent") => void;
   onScope: (iso3: string | null) => void;
   onSearch: () => void; onTool: (tool: ToolKey) => void;
   onNews: () => void; onServices: () => void;
@@ -55,16 +55,16 @@ export default function ConsolidatedHome({countries, language, renderGlobe, onCo
     const s = territory(c, scale);
     if (!s) return;
     select(s);
-    if (direct && s.level === "country" && /^[A-Z]{3}$/.test(s.id)) onCountry(s.id);
+    if (direct) openTerritory(s);
   }
   function changeLevel(next: Level) {
     setLevel(next);setSelection(null);onScope(null);setQuery("");
   }
-  function openSelected() {
-    if (!selection) return;
-    if (selection.level === "country") onCountry(selection.id);
-    else onRegion(selection.id);
+  function openTerritory(s: Selection) {
+    if (s.level === "country") { if (/^[A-Z]{3}$/.test(s.id)) onCountry(s.id); }
+    else onRegion(s.id,s.level);
   }
+  function openSelected() { if(selection) openTerritory(selection); }
   const options = [...new Map(eligible.flatMap(c => {
     const s = territory(c, level);return s ? [[s.id,s] as const] : [];
   })).values()].filter(s => !query || normalize(s.name+" "+s.id).includes(normalize(query))).sort((a,b)=>a.name.localeCompare(b.name,language));
@@ -83,13 +83,13 @@ export default function ConsolidatedHome({countries, language, renderGlobe, onCo
       {picker && <section id="wv-final-geography" className="wv-final-geography" aria-label={l("Échelle géographique","Geographic scale")}>
         <div className="wv-final-levels">{levels.map(([id,n])=><button type="button" key={id} aria-pressed={id===level} onClick={()=>changeLevel(id)}>{n}</button>)}</div>
         <input aria-label={l("Filtrer les territoires","Filter territories")} value={query} onChange={e=>setQuery(e.target.value)} placeholder={l("Rechercher…","Search…")}/>
-        <div className="wv-final-options">{options.slice(0,80).map(s=><button type="button" key={s.id} onClick={()=>{select(s);if(s.level==="country"&&/^[A-Z]{3}$/.test(s.id))onCountry(s.id);else if(s.level!=="country")onRegion(s.id);}}>{s.name}<WorldIcon name="arrow" size={16}/></button>)}{!options.length && <small>{l("Aucun territoire correspondant","No matching territory")}</small>}{options.length>80 && <small>{l("Précisez la recherche pour voir les autres territoires.","Refine your search to see more territories.")}</small>}</div>
+        <div className="wv-final-options">{options.slice(0,80).map(s=><button type="button" key={s.id} onClick={()=>{select(s);openTerritory(s);}}>{s.name}<WorldIcon name="arrow" size={16}/></button>)}{!options.length && <small>{l("Aucun territoire correspondant","No matching territory")}</small>}{options.length>80 && <small>{l("Précisez la recherche pour voir les autres territoires.","Refine your search to see more territories.")}</small>}</div>
       </section>}
     </div>
     <small className="wv-final-attribution">NASA Blue Marble · {l("frontières géographiques","geographic borders")}</small>
     <div className="wv6-layerbar wv-final-modes">{modeItems.map(([id,n,i])=><button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{id==="weather"?<CloudSun size={23}/>:<WorldIcon name={i} size={23}/>}<span>{n}</span></button>)}</div>
     {mode!=="explore" && <div className="wv-final-mode-actions"><small>{l("Exploration thématique · aucune couche de données en direct","Thematic exploration · no live data overlay")}</small><div>{mode==="weather"?<button type="button" onClick={()=>onTool("weather")}>{l("Météo et climat","Weather and climate")}</button>:mode==="news"?<button type="button" onClick={onNews}>{l("Voir les actualités","Read news")}</button>:<><button type="button" onClick={()=>onTool("compare")}>{l("Comparer","Compare")}</button><button type="button" onClick={()=>onTool("sources")}>{l("Sources","Sources")}</button></>}</div></div>}
-    {selection ? <div className="wv-final-context"><div><small>{selection.parent}</small><strong>{selection.name}</strong></div><button type="button" onClick={openSelected}>{l("Voir la fiche","View profile")}<WorldIcon name="arrow" size={16}/></button><button type="button" aria-label={l("Effacer la sélection","Clear selection")} onClick={()=>select(null)}><WorldIcon name="close" size={18}/></button></div> : <p className="wv-final-hint">{level==="country"?l("Touchez un pays pour ouvrir sa fiche.","Tap a country to open its profile."):l("Touchez un territoire sur le globe pour le découvrir.","Select a territory on the globe to explore it.")}</p>}
+    {selection ? <div className="wv-final-context"><div><small>{selection.parent}</small><strong>{selection.name}</strong></div><button type="button" onClick={openSelected}>{l("Voir la fiche","View profile")}<WorldIcon name="arrow" size={16}/></button><button type="button" aria-label={l("Effacer la sélection","Clear selection")} onClick={()=>select(null)}><WorldIcon name="close" size={18}/></button></div> : <p className="wv-final-hint">{level==="country"?l("Touchez un pays pour ouvrir sa fiche.","Tap a country to open its profile."):l("Touchez un territoire pour ouvrir sa fiche.","Tap a territory to open its profile.")}</p>}
     <div className="wv6-section-title wv-final-section"><h2>{l("Outils essentiels","Essential tools")}</h2><button className="wv6-text-btn" onClick={onServices}>{l("Tout voir ›","See all ›")}</button></div>
     <div className="wv6-quick wv-final-quick">{quick.map(([name,t,icon])=><button key={t} type="button" onClick={()=>onTool(t)}>{icon}<span>{name}</span></button>)}</div>
     <article className="wv-final-today">
