@@ -221,7 +221,7 @@ export default function CountryGeographicHero({
     </div>
     <div className="wv3-country-identity wv4-country-identity">
       <span className="wv3-eyebrow">{fr?"EXPLORER LE PAYS":"EXPLORE COUNTRY"} <span aria-hidden="true">/</span> {iso3}</span>
-      <h2>{display} Vision</h2>
+      <h2>{display}</h2>
       <p className="wv4-country-region">{country?.regionName??(fr?"Territoire à découvrir":"Explore this territory")}</p>
       <dl>
         {country?.capitalCity&&<div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country.capitalCity}</dd></div>}
@@ -230,13 +230,13 @@ export default function CountryGeographicHero({
       <div className="wv3-country-key-actions">
         <button type="button" onClick={onCompare}><WorldIcon name="scale" size={17}/>{fr?"Comparer":"Compare"}</button>
         
-        {onFollow&&<button type="button" onClick={onFollow} aria-pressed={!!followed}>
+        {onFollow&&<button type="button" onClick={()=>{if(!followed)onFollow();onAlerts?.();}} aria-pressed={!!followed}>
           <WorldIcon name="star" size={17} style={followed?{color:"#d4b477",fill:"#d4b477"}:undefined}/>{followed?(fr?"Suivi":"Following"):(fr?"Suivre":"Follow")}
         </button>}
-        {onAlerts&&<button type="button" onClick={onAlerts}><WorldIcon name="bell" size={17}/>{fr?"Alertes":"Alerts"}</button>}
+        <button type="button" onClick={()=>{const url=new URL(window.location.href);url.searchParams.set("wv","country");url.searchParams.set("iso3",iso3);url.searchParams.delete("product");if(navigator.share){void navigator.share({title:display,url:url.href}).catch(()=>{});}else if(navigator.clipboard){void navigator.clipboard.writeText(url.href).then(()=>window.alert(fr?"Lien copié":"Link copied")).catch(()=>window.alert(fr?"Partage indisponible":"Sharing unavailable"));}}}><WorldIcon name="arrow" size={17}/>{fr?"Partager":"Share"}</button>
       </div>
-      <small>{fr?"Suivre enregistre le pays. Notifications d’actualité prévues dans Watch Vision."
-        :"Following saves this country. News notifications are planned for Watch Vision."}</small>
+      <small>{fr?"Suivre enregistre le pays et ouvre les préférences d’alerte locales. Notifications automatiques non connectées."
+        :"Following saves this country and opens local alert settings. Automatic notifications are not connected."}</small>
     </div>
   </section>;
 }

@@ -16,6 +16,7 @@ import { useWatchlist } from "./hooks/useWatchlist";
 // au démarrage. On les charge quand ils s'ouvrent → bundle initial plus léger et
 // carte affichée plus vite (Recharts/jsPDF ne sont plus dans le bundle de départ).
 const CountryDrawer = lazy(() => import("./components/country/CountryDrawer"));
+const ConsolidatedCompare = lazy(() => import("./components/country/ConsolidatedCompare"));
 const GlobalRadarPanel = lazy(() => import("./components/layout/GlobalRadarPanel"));
 const WorldDiscovery = lazy(() => import("./components/layout/WorldDiscovery"));
 const RegionDrawer = lazy(() => import("./components/region/RegionDrawer"));
@@ -117,7 +118,7 @@ function AppContent(){
     {opened==="trading"&&<TradingProcessPanel onClose={dismiss}/>}
     {opened==="alerts"&&<AlertsPanel countryName={country?.displayName} onClose={dismiss}/>}
     {opened&&["weather","strength","bank","tax","calendar","academy","assistant","loan","living","insee"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
-    {opened==="compare"&&<CountryDrawer key={(activeIso??profile.homeIso3)+":compare"} open onClose={dismiss} selectedCountryIso3={activeIso??profile.homeIso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} initialSection="compare" onOpenVision={openVision} onVisionAction={openAction}/>}
+    {opened==="compare"&&<div className="wv6-tool-overlay"><div className="wv6-content wv6-tool-page"><ConsolidatedCompare key={activeIso??profile.homeIso3} iso3={activeIso??profile.homeIso3} countries={countries} onClose={dismiss}/></div></div>}
    </Suspense>
   </main>
   <nav className="wv6-dock" aria-label={label("Navigation principale","Main navigation")}>{([["home",label("Explorer","Explore"),"globe"],["news",label("Actualités","News"),"news"],["services","Services","regions"],["watch",label("Suivi","Watch"),"bookmark"],["profile",label("Profil","Profile"),"user"]] as const).map(([id,name,icon])=><button key={id} type="button" aria-current={displayedPage===id?"page":undefined} onClick={()=>go(id)}><WorldIcon name={icon} size={24}/><span>{name}</span></button>)}</nav>

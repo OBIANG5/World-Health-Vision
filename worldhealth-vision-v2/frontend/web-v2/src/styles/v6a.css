@@ -49,3 +49,34 @@ html,body,#root{font-family:Geist,-apple-system,BlinkMacSystemFont,Arial,sans-se
 .wv-final-locate:disabled{opacity:.5}
 @media(min-width:700px){.wv6-home.wv-final-home{padding:12px 32px 32px}.wv-final-stage{max-width:560px;margin:8px auto 0}.wv-final-attribution{text-align:center}.wv-final-quick button{min-height:80px}}
 @media(max-width:350px){.wv6-home.wv-final-home{padding-inline:12px}.wv-final-quick button{font-size:10px}.wv-final-search{font-size:13px}}
+
+/* Consolidated comparator / actual API-backed source and history views. */
+.wv-final-compare{color:var(--fg);font-size:14px;min-width:0}
+.wv-final-compare-grid{display:grid;grid-template-columns:repeat(var(--wv-cols,3),minmax(0,1fr));gap:6px;min-width:0}
+.wv-final-compare-country{position:relative;display:grid;justify-items:center;gap:5px;background:var(--surface);border:1px solid var(--line);border-bottom:2px solid;border-radius:12px;padding:12px 4px 8px;min-width:0}
+.wv-final-compare-country>span{font-size:25px}.wv-final-compare-country select{width:100%;min-width:0;text-align:center;font-size:12px!important;font-weight:650;padding:4px 2px!important;border:0!important;background:transparent!important;color:var(--fg)!important}
+.wv-final-compare-country>button{position:absolute;right:3px;top:3px;width:25px;height:25px;border:0;background:transparent;color:var(--muted)}
+.wv-final-compare-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:9px 0}
+.wv-final-compare-actions button,.wv-final-compare-actions select{display:inline-flex;align-items:center;gap:4px;max-width:100%;border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px;min-height:44px}
+.wv-final-compare-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:8px 0 14px}
+.wv-final-compare-tabs button,.wv-final-indicators button{border:1px solid var(--line);border-radius:24px;padding:9px 8px;background:var(--surface);color:var(--muted);font-size:12px;min-height:42px}
+.wv-final-compare-tabs button[aria-pressed=true],.wv-final-indicators button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:650}
+.wv-final-compare .wv-final-diff{display:flex;align-items:center;gap:5px;margin:0;font-size:12px}
+.wv-final-diff input{min-height:0!important;width:18px;height:18px;accent-color:var(--accent)}
+.wv-final-indicators{padding:10px 0;color:var(--muted);font-size:12px}
+.wv-final-indicators>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.wv-final-metric{border-bottom:1px solid var(--line);padding:10px 0 14px}
+.wv-final-metric-title{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;background:none;border:0;color:var(--fg);text-align:left;padding:3px 0;font-size:14px}
+.wv-final-value{display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--surface);border:1px solid var(--line);color:var(--fg);border-radius:10px;min-height:92px;min-width:0;padding:10px 5px;text-align:center}
+.wv-final-value>strong{font-variant-numeric:tabular-nums;font-size:clamp(14px,4vw,23px);line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.04em}
+.wv-final-value small{font-size:10px!important;overflow-wrap:anywhere;line-height:1.25}
+.wv-final-bar{display:block;width:100%;height:5px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:5px}
+.wv-final-bar i{display:block;height:100%;border-radius:8px}
+.wv-final-field{display:grid!important;gap:6px;margin:12px 0;color:var(--muted);font-size:12px}
+.wv-final-field select{width:100%;min-width:0}
+.wv-final-chart{width:100%;min-width:0;margin:15px 0;background:var(--surface);border-radius:13px;padding:10px 5px}
+.wv-final-legend{display:flex;gap:10px;flex-wrap:wrap;padding:6px;font-size:11px}
+.wv-final-legend span{display:flex;align-items:center;gap:4px}.wv-final-legend i{width:8px;height:8px;border-radius:50%}
+.wv-final-source-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px;padding:12px 0}
+.wv-final-source-row>div{flex:1;min-width:0}.wv-final-source-row small{display:block;overflow-wrap:anywhere}.wv-final-source-row>strong{white-space:nowrap}
+.wv-final-compare button:disabled{opacity:.5;cursor:default}

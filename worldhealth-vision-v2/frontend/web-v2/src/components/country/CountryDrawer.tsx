@@ -2,17 +2,16 @@
 // Design : onglets + KPI hero + détail par indicateur + projections en avant.
 // Accessible aux professionnels et aux particuliers — termes vulgarisés.
 
-import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip as RechartsTip, ResponsiveContainer } from "recharts";
 import type {
   AgreementLevel,
-  CompareCountriesResponse,
   CountryEconomicLens,
   CountryRelativeCostLens,
   CountrySummary,
   RelativeCostDecisionSignal,
 } from "../../api/types";
-import { fetchCompareCountries } from "../../api/whvApi";
+import ConsolidatedCompare from "./ConsolidatedCompare";
 import { useLang } from "../../context/LanguageContext";
 import { useFxHistory } from "../../hooks/useFxHistory";
 import { useCountrySheet } from "../../hooks/useCountrySheet";
@@ -1104,136 +1103,6 @@ function FxConverterSection({ baseCurrency }: { baseCurrency: string }) {
 // ComparatorSection (inchangé)
 // ---------------------------------------------------------------------------
 
-function ComparatorSection({
-  iso3, economicLenses, countries,
-}: {
-  iso3: string;
-  economicLenses: CountryEconomicLens[];
-  countries: CountrySummary[];
-}) {
-  const lang = useLang();
-  const indicatorOptions = useMemo(() => {
-    const seen = new Set<string>();
-    return economicLenses.filter((l) => seen.has(l.indicatorCode) ? false : (seen.add(l.indicatorCode), true));
-  }, [economicLenses]);
-  const [selectedIndicators, setSelectedIndicators] = useState<string[]>([]);
-  const [selectedIso3s, setSelectedIso3s] = useState<string[]>([]);
-  const [compMatrix, setCompMatrix] = useState<Map<string, CompareCountriesResponse>>(new Map());
-  const [compLoading, setCompLoading] = useState(false);
-  const [compError, setCompError] = useState<string | null>(null);
-  useEffect(() => {
-    if (indicatorOptions.length > 0 && selectedIndicators.length === 0) {
-      setSelectedIndicators(indicatorOptions.slice(0, 3).map((l) => l.indicatorCode));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indicatorOptions.length]);
-  function toggleIndicator(code: string) {
-    setSelectedIndicators((prev) => prev.includes(code) ? prev.filter((c) => c !== code) : prev.length >= 4 ? prev : [...prev, code]);
-    setCompMatrix(new Map());
-  }
-  const availableCountries = useMemo(() => countries.filter((c) => c.iso3 !== iso3), [countries, iso3]);
-  const countryNameMap = useMemo(() => {
-    const m: Record<string, string> = {};
-    for (const c of countries) m[c.iso3] = c.displayName;
-    return m;
-  }, [countries]);
-  async function runComparison() {
-    if (selectedIndicators.length === 0) return;
-    setCompLoading(true); setCompError(null);
-    try {
-      const allCountries = [iso3, ...selectedIso3s];
-      const results = await Promise.all(selectedIndicators.map((code) => fetchCompareCountries(allCountries, code)));
-      const matrix = new Map<string, CompareCountriesResponse>();
-      selectedIndicators.forEach((code, i) => matrix.set(code, results[i]));
-      setCompMatrix(matrix);
-    } catch (err: unknown) {
-      setCompError(err instanceof Error ? err.message : "Comparaison échouée");
-    } finally { setCompLoading(false); }
-  }
-  function handleCountrySelect(e: ChangeEvent<HTMLSelectElement>) {
-    const code=e.target.value;if(code)setSelectedIso3s(prev=>prev.includes(code)?prev:[...prev,code].slice(0,4));
-    setCompMatrix(new Map());
-  }
-  const comparisonCountries = [iso3, ...selectedIso3s];
-  return (
-    <div className="fx-converter" style={{ borderColor: "rgba(118,191,240,0.14)" }}>
-      <div className="fx-header">
-        <span className="section-title">{t(lang, "comparateurPays")}</span>
-        <span style={{ fontSize: 11, color: "rgba(48,82,114,0.86)" }}>multi-indicateurs • côte à côte</span>
-      </div>
-      <div className="comparator-controls">
-        <div>
-          <label className="comparator-label">{lang === "fr" ? `Indicateurs (${selectedIndicators.length}/4)` : `Indicators (${selectedIndicators.length}/4)`}</label>
-          <div className="comparator-indicator-grid">
-            {indicatorOptions.map((l) => {
-              const active = selectedIndicators.includes(l.indicatorCode);
-              const maxReached = !active && selectedIndicators.length >= 4;
-              return (
-                <button key={l.indicatorCode} type="button"
-                  className={`comparator-indicator-chip${active ? " active" : ""}${maxReached ? " disabled" : ""}`}
-                  onClick={() => !maxReached && toggleIndicator(l.indicatorCode)}
-                  title={l.indicatorDisplayName}>
-                  {INDICATOR_SHORT[l.indicatorCode] ?? l.indicatorDisplayName}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div>
-          <label className="comparator-label" htmlFor="comp-countries">{t(lang, "comparerAvec")}</label>
-          <select id="comp-countries" className="comparator-countries-select"
-            value="" onChange={handleCountrySelect}><option value="">+ {lang==="fr"?"Ajouter un pays":"Add a country"}</option>
-            {availableCountries.filter(c=>!selectedIso3s.includes(c.iso3)).map((c) => <option key={c.iso3} value={c.iso3}>{c.displayName}</option>)}
-          </select><div className="wv6-chips">{selectedIso3s.map(code=><button type="button" key={code} onClick={()=>{setSelectedIso3s(prev=>prev.filter(x=>x!==code));setCompMatrix(new Map());}}>{countryNameMap[code]??code} ×</button>)}</div><div className="wv6-muted">{comparisonCountries.length} {lang==="fr"?"pays sélectionnés":"countries selected"}</div>
-        </div>
-        <button type="button" className="comparator-run-btn" onClick={runComparison}
-          disabled={compLoading || selectedIndicators.length === 0 || !selectedIso3s.length}>
-          {compLoading ? t(lang, "chargement") : t(lang, "comparer")}
-        </button>
-      </div>
-      {compError && <p className="drawer-error">{compError}</p>}
-      {compMatrix.size > 0 && !compLoading && (
-        <div className="comparator-matrix">
-          <table className="comparator-table">
-            <thead>
-              <tr>
-                <th className="comparator-th comparator-th--country">{lang === "fr" ? "Pays" : "Country"}</th>
-                {selectedIndicators.map((code) => {
-                  const data = compMatrix.get(code);
-                  const name = INDICATOR_SHORT[code] ?? data?.indicator.displayName ?? code;
-                  const unit = data?.indicator.unitLabel ?? "";
-                  return (
-                    <th key={code} className="comparator-th" title={name}>
-                      {name.length > 14 ? `${name.slice(0, 12)}…` : name}
-                      {unit && <span style={{ display: "block", fontWeight: 400, opacity: 0.6, fontSize: 9 }}>{unit}</span>}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {comparisonCountries.map((ciso3) => (
-                <tr key={ciso3} className={`comparator-tr${ciso3 === iso3 ? " comparator-tr--current" : ""}`}>
-                  <td className="comparator-td comparator-td--country">
-                    {ciso3 === iso3 && <span style={{ color: "#4db8ff", marginRight: 4, fontSize: 10 }}>▶</span>}
-                    {countryNameMap[ciso3] ?? ciso3}
-                  </td>
-                  {selectedIndicators.map((code) => {
-                    const data = compMatrix.get(code);
-                    const item = data?.items.find((it) => it.countryIso3 === ciso3);
-                    const unitLabel = data?.indicator.unitLabel ?? "";
-                    return <td key={code} className="comparator-td">{item ? fmtCompact(item.numericValue, unitLabel) : "—"}</td>;
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // CountryDrawer — composant principal
 // ---------------------------------------------------------------------------
@@ -1705,13 +1574,7 @@ export default function CountryDrawer({
                 ? "Comparer des valeurs exige des indicateurs et des périodes compatibles. Une absence de données ne signifie pas que les pays sont incomparables."
                 : "Comparisons require compatible indicators and time periods. Missing data does not imply the countries cannot be compared."}</p>
             </div>
-            {!loading ? <ComparatorSection
-              iso3={selectedCountryIso3} economicLenses={allEconomicLenses}
-              countries={countries} /> : <div className="whv-country-profile-reference-empty" role="status">
-              <strong>{fr ? "Comparaison non disponible actuellement" : "Comparison currently unavailable"}</strong>
-              <p>{fr ? "Les séries nécessaires ne sont pas vérifiables depuis cette session." :
-                "The required series cannot be verified in this session."}</p>
-            </div>}
+            <ConsolidatedCompare key={selectedCountryIso3} iso3={selectedCountryIso3} economicLenses={allEconomicLenses} countries={countries}/>
           </section>}
 
           {activeSection === "services" && <section className="whv-country-services">
