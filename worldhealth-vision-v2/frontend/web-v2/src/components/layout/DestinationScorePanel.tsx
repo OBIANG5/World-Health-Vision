@@ -5,7 +5,7 @@
 // Stratégie de chargement : shortlist de 35 destinations populaires + ajout libre.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CountrySummary, IndicatorOverviewResponse } from "../../api/types";
+import type { CountrySummary } from "../../api/types";
 import { fetchIndicatorOverview } from "../../api/whvApi";
 import {householdPriceSeries} from "../../api/householdPrices";
 import { useLang } from "../../context/LanguageContext";
