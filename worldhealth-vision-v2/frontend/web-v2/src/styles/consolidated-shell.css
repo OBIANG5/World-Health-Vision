@@ -124,3 +124,19 @@
 .wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-service-features button{overflow-wrap:anywhere;min-width:0}
 .wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-page label{min-width:0;overflow-wrap:anywhere}
 @media(max-height:500px) and (orientation:landscape){.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-dock{bottom:calc(4px + env(safe-area-inset-bottom))}.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-dock button{min-height:44px}.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-main{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}}
+
+/* Desktop expands the approved content instead of stretching phone cards. */
+.wv-launch-family-grid{min-width:0}
+.wv-launch-fact+.wv-launch-twocol{margin-top:8px}
+@media(min-width:1000px){
+ .wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-header{width:min(100%,1080px)}
+ .wv6 .wv7-page.wv-launch-services{width:min(100%,1080px);max-width:1080px}
+ .wv-launch-family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start}
+ .wv6 .wv7-country{width:min(100%,1000px);max-width:1000px}
+ .wv6 .wv7-country .wv7-country-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px 20px;align-items:start}
+ .wv7-country .wv-final-title{grid-column:1/-1;margin:0}
+ .wv7-country .wv-final-territory-map{margin:0}
+ .wv7-country .wv7-country-identity{padding:4px 0}
+ .wv7-country .wv-launch-overview .wv-final-key-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .wv7-country .wv-launch-projects{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
