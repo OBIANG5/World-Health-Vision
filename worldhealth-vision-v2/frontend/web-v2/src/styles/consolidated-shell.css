@@ -89,3 +89,16 @@
 .wv7-calendar button small{display:block;font-size:10px}.wv7-calendar button[aria-pressed=true]{background:var(--fg);color:var(--bg)}.wv7-calendar button[aria-pressed=true] small{color:inherit}
 
 .wv7-embedded{width:100%;min-width:0}.wv7-embedded>h2{font-size:17px!important;margin:12px 0 10px!important}.wv7-data-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;gap:8px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);text-align:left;min-height:57px}.wv7-data-row>span{flex:1;min-width:0}.wv7-data-row b,.wv7-data-row small{display:block;overflow-wrap:anywhere}.wv7-data-row strong{font-size:17px;flex-shrink:0}.wv7-more-data{margin:8px 0}.wv7-more-data>summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--muted)}
+
+/* Launch candidate: approved service hierarchy, compact responsive cards. */
+.wv-launch-quick,.wv-launch-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 14px}
+.wv-launch-quick button,.wv-launch-projects button{min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:11px;padding:8px 4px;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.wv-launch-family{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.wv-launch-family-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wv-launch-family-heading h2{font-size:16px;margin:0 0 6px}.wv-launch-family-heading small{font-size:10px;color:var(--muted)}
+.wv-launch-feature.green{border-color:#657b65;background:linear-gradient(145deg,rgba(117,165,113,.12),transparent 90%),var(--surface)}
+.wv-launch-feature.gold{border-color:#796c50;background:linear-gradient(145deg,rgba(214,189,139,.10),transparent 90%),var(--surface)}
+.wv-launch-twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.wv-launch-twocol>*{min-width:0}.wv-launch-twocol label select{width:100%}
+.wv-launch-fact{padding:9px 0;border-bottom:1px solid var(--line)}.wv-launch-fact summary{cursor:pointer;min-height:35px}
+@media(min-width:700px){.wv-launch-quick{grid-template-columns:repeat(6,minmax(0,1fr))}}

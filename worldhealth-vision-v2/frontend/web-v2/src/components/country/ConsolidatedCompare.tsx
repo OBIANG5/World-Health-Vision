@@ -29,7 +29,7 @@ const datasetName=(p:TimeseriesPoint)=>[p.sourceDisplayName,p.datasetCode].join(
 export default function ConsolidatedCompare({iso3,countries,economicLenses=[],onClose}:Props){
  const lang=useLang(),fr=lang==="fr",l=(a:string,b:string)=>fr?a:b;
  const eligible=useMemo(()=>countries.filter(c=>c.active&&!c.aggregate).sort((a,b)=>a.displayName.localeCompare(b.displayName,lang)),[countries,lang]);
- const [chosen,setChosen]=useState<string[]>([...new Set([iso3,"GAB","FRA","SEN"])].slice(0,3));
+ const [chosen,setChosen]=useState<string[]>(iso3?[iso3]:[]);
  const ids=chosen.filter(x=>eligible.some(c=>c.iso3===x));
  const idKey=ids.join(",");
  const indicators=useMemo(()=>{const a=new Map(CORE.map(i=>[i.code,i]));for(const item of economicLenses)if(!a.has(item.indicatorCode))a.set(item.indicatorCode,{code:item.indicatorCode,fr:item.indicatorDisplayName,en:item.indicatorDisplayName,unit:item.unitLabel});return [...a.values()];},[economicLenses]);

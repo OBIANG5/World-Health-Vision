@@ -4,7 +4,7 @@ import {ToolPage,Pills,ToolRow,External} from "./ReferenceToolKit";
 import {loadAlertRules,saveAlertRules} from "./AlertsPanel";
 import {WorldIcon} from "../ui/WorldIcon";
 export default function TravelVision({country,onClose,onOpen,embedded}:Omit<PageProps,"countries">){
- const [tab,setTab]=useState("Vols"),[departure,setDeparture]=useState("Paris"),[arrival,setArrival]=useState(country?.capitalCity??"Libreville"),[month,setMonth]=useState(()=>new Date().toISOString().slice(0,7)),[day,setDay]=useState(1),[threshold,setThreshold]=useState("600"),[budget,setBudget]=useState("1000"),[message,setMessage]=useState("");
+ const [tab,setTab]=useState("Vols"),[departure,setDeparture]=useState(""),[arrival,setArrival]=useState(country?.capitalCity??""),[month,setMonth]=useState(()=>new Date().toISOString().slice(0,7)),[day,setDay]=useState(1),[threshold,setThreshold]=useState(""),[budget,setBudget]=useState(""),[message,setMessage]=useState("");
  const [y,m]=month.split("-").map(Number),days=Number.isFinite(y)&&m>=1&&m<=12?new Date(y,m,0).getDate():0,offset=days?(new Date(y,m-1,1).getDay()+6)%7:0;
  function watch(){if(!departure.trim()||!arrival.trim()||!Number.isFinite(+threshold)||+threshold<=0)return;try{saveAlertRules([...loadAlertRules(),{id:crypto.randomUUID(),name:departure.trim()+" → "+arrival.trim(),scope:arrival.trim(),type:"Voyage",threshold:"Aller-retour à moins de "+threshold+" €",active:true}]);setMessage("Règle locale enregistrée. Aucune surveillance automatique n’est activée.");}catch{setMessage("Stockage local indisponible.");}}
  return <ToolPage title="Voyager" subtitle={country?.displayName??"Monde"} onClose={onClose} embedded={embedded}><Pills items={["Vols","Budget","Saisons","Découvrir"]} value={tab} onChange={setTab}/>

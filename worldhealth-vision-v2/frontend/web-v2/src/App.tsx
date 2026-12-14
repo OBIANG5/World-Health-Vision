@@ -55,6 +55,7 @@ import ConsolidatedHome from "./components/layout/ConsolidatedHome";
 
 type Page="home"|"news"|"services"|"watch"|"profile";
 const AtlasTools=lazy(()=>import("./components/layout/AtlasTools"));
+const CountryProjects=lazy(()=>import("./components/layout/CountryProjects"));
 function AppContent(){
  const lang=useLang(),fr=lang==="fr",toggleLang=useToggleLang();
  const {route,navigate}=useWorldNavigation();
@@ -113,20 +114,21 @@ function AppContent(){
     {route.kind==="search"&&<WorldDiscovery language={lang} onToggleLanguage={toggleLang} countries={countries} loading={loading} unavailable={!countries.length} catalogSource={source} onClose={()=>go("home")} onCountry={openCountry} onVision={openVision} onSources={()=>openTool("sources")}/>}
     {opened==="sources"&&<SourceMethodologyModal onClose={dismiss}/>}
     {opened==="favorites"&&<WatchlistPanel watchedIso3s={watchlist} countries={countries} onOpenCountry={openCountry} onRemove={toggle} onClose={dismiss}/>}
-    {(opened==="currency"||opened==="strength"||opened==="bank"||opened==="loan")&&<MoneyVision key={activeIso??"global"} initialTab={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
+    {(opened==="currency"||opened==="strength"||opened==="bank"||opened==="loan"||opened==="transfers")&&<MoneyVision key={opened+":"+(activeIso??"global")} initialTab={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="travel"&&<TravelVision key={activeIso??"global"} country={country} onClose={dismiss} onOpen={openTool}/>}
     {opened==="weather"&&<ClimateVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="radar"&&<GlobalRadarPanel key={activeIso??"global"} initialSubject={country?.displayName??""} onClose={dismiss}/>}
-    {(opened==="purchasing"||opened==="living")&&<LifeVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
+    {(opened==="purchasing"||opened==="living"||opened==="cost")&&<LifeVision initialTab={opened==="purchasing"?"Mes revenus":"Général"} key={opened+":"+(activeIso??"global")} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="realestate"&&<RealEstatePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="score"&&<DestinationScorePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="retirement"&&<RetirementPanel countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}
     {opened==="advisor"&&<AdvisorPanel countries={countries} selectedIso3={activeIso??profile.homeIso3} onClose={dismiss}/>}
     {opened==="trading"&&<TradingProcessPanel onClose={dismiss}/>}
+    {(opened==="tourism"||opened==="study"||opened==="work"||opened==="invest"||opened==="market-africa"||opened==="blog")&&<CountryProjects key={opened+":"+(activeIso??"global")} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="alerts"&&<AlertsPanel countryName={country?.displayName} onClose={dismiss}/>}
     {opened&&["tax","calendar","academy","assistant","insee"].includes(opened)&&<AtlasTools key={opened+":"+activeIso} kind={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="prices"&&<PriceVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
-    {opened==="compare"&&<div className="wv6-tool-overlay"><div className="wv6-content wv6-tool-page"><ConsolidatedCompare key={activeIso??profile.homeIso3} iso3={activeIso??profile.homeIso3} countries={countries} onClose={dismiss}/></div></div>}
+    {opened==="compare"&&<div className="wv6-tool-overlay"><div className="wv6-content wv6-tool-page"><ConsolidatedCompare key={activeIso??profile.homeIso3} iso3={activeIso??""} countries={countries} onClose={dismiss}/></div></div>}
    </Suspense>
   </main>
   <nav className="wv6-dock" aria-label={label("Navigation principale","Main navigation")}>{([["home",label("Explorer","Explore"),"globe"],["news",label("Actualités","News"),"news"],["services","Services","regions"],["watch",label("Suivi","Watch"),"bookmark"],["profile",label("Profil","Profile"),"user"]] as const).map(([id,name,icon])=><button key={id} type="button" aria-current={(opened&&opened!=="alerts"&&opened!=="insee"?"services":displayedPage)===id?"page":undefined} onClick={()=>go(id)}><WorldIcon name={icon} size={24}/><span>{name}</span></button>)}</nav>
