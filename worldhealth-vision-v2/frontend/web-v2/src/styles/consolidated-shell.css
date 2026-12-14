@@ -1,11 +1,11 @@
 /* Isolated consolidated shell. No legacy drawer, toolbar, tabs or hero selectors. */
-.whv-page.wv6[data-wv-version="consolidated-rc4"]{--bg:#111;--surface:#1e1e1e;--fg:#f5f5f3;--muted:#aaa;--line:#303030;--accent:#d6bd8b;--dock:#242424;--selected:#444;display:flex!important;flex-direction:column!important;position:relative!important;height:100dvh!important;width:100%!important;padding:0!important;overflow:hidden!important}
-.whv-page.wv6.light[data-wv-version="consolidated-rc4"]{--bg:#fafafa;--surface:#eee;--fg:#171717;--muted:#626262;--line:#d6d6d6;--accent:#725c33;--dock:#eee;--selected:#fff}
-.wv6[data-wv-version="consolidated-rc4"] .wv6-header{flex:0 0 56px;height:56px;width:min(100%,760px);margin:0 auto;padding:0 16px;box-sizing:border-box;z-index:10}
-.wv6[data-wv-version="consolidated-rc4"] .wv6-brand{font-size:21px;letter-spacing:-.7px;font-weight:680}
-.wv6[data-wv-version="consolidated-rc4"] .wv7-main{position:relative!important;display:block!important;flex:1 1 0;min-height:0;height:auto!important;width:100%;overflow:auto!important;padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;box-sizing:border-box;scrollbar-width:none;overscroll-behavior:contain}
-.wv6[data-wv-version="consolidated-rc4"] .wv6-dock{width:min(calc(100% - 24px),410px);bottom:calc(12px + env(safe-area-inset-bottom));z-index:1200!important;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;box-sizing:border-box;box-shadow:none;background:var(--dock)}
-.wv6[data-wv-version="consolidated-rc4"] .wv6-dock button{min-height:52px;font-size:10px;padding:3px 1px}
+.whv-page.wv6[data-wv-version="launch-candidate-2026-12-14"]{--bg:#111;--surface:#1e1e1e;--fg:#f5f5f3;--muted:#aaa;--line:#303030;--accent:#d6bd8b;--dock:#242424;--selected:#444;display:flex!important;flex-direction:column!important;position:relative!important;height:100dvh!important;width:100%!important;padding:0!important;overflow:hidden!important}
+.whv-page.wv6.light[data-wv-version="launch-candidate-2026-12-14"]{--bg:#fafafa;--surface:#eee;--fg:#171717;--muted:#626262;--line:#d6d6d6;--accent:#725c33;--dock:#eee;--selected:#fff}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-header{flex:0 0 56px;height:56px;width:min(100%,760px);margin:0 auto;padding:0 16px;box-sizing:border-box;z-index:10}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-brand{font-size:21px;letter-spacing:-.7px;font-weight:680}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-main{position:relative!important;display:block!important;flex:1 1 0;min-height:0;height:auto!important;width:100%;overflow:auto!important;padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;box-sizing:border-box;scrollbar-width:none;overscroll-behavior:contain}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-dock{width:min(calc(100% - 24px),410px);bottom:calc(12px + env(safe-area-inset-bottom));z-index:1200!important;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;box-sizing:border-box;box-shadow:none;background:var(--dock)}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-dock button{min-height:52px;font-size:10px;padding:3px 1px}
 .wv6 .wv7-country,.wv6 .wv7-page{box-sizing:border-box;width:min(100%,480px);max-width:480px;margin:0 auto;padding:0 16px 14px;min-width:0;color:var(--fg);font-size:14px;line-height:1.4;letter-spacing:-.01em}
 .wv6 .wv7-country[hidden]{display:none}
 .wv7-country-body,.wv7-country-content,.wv7-country-hero,.wv7-country-identity{display:block;position:static;min-width:0;width:100%;height:auto;margin:0;padding:0;overflow:visible}
@@ -79,7 +79,7 @@
 @media(max-width:350px){.wv6 .wv7-country,.wv6 .wv7-page{padding-inline:12px}.wv7-territory-tabs .wv7-territory-tab{font-size:10px}.wv7-country .wv-final-key-stats button strong{font-size:13px}.wv7-country .wv-final-key-stats button small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.wv7-main *{scroll-behavior:auto!important}}
 
-.wv6[data-wv-version="consolidated-rc4"] .wv7-overlay{position:fixed!important;inset:56px 0 0!important;z-index:1100!important;overflow:auto!important;padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-overlay{position:fixed!important;inset:56px 0 0!important;z-index:1100!important;overflow:auto!important;padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 .wv7-inline-field{max-width:54%;margin:0!important}
 .wv7-emptychart{border:1px solid var(--line);border-radius:11px;min-height:145px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--muted);gap:22px;margin:12px 0;padding:12px;font-size:12px}
 .wv7-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;width:100%;text-align:center}.wv7-months span[data-active=true]{color:var(--fg);font-weight:700}
@@ -118,3 +118,9 @@
 .wv6 .wv-launch-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}.wv-launch-brand img{display:block;width:38px;height:auto;flex-shrink:0;filter:drop-shadow(0 0 .7px #cbd9df)}.wv-launch-brand span{overflow:hidden;text-overflow:ellipsis}.wv6.light .wv-launch-brand img{filter:none}
 
 .wv-launch-tourism-card{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}.wv-launch-tourism-card>div{flex:1;min-width:0}.wv-launch-tourism-card h3{margin:4px 0;font-size:15px;line-height:1.2}.wv-launch-tourism-card p{font-size:12px;color:var(--muted);margin:4px 0}.wv-launch-tourism-card small{font-size:11px;color:var(--muted)}.wv-launch-tourism-card figure{margin:0;width:30%;max-width:125px;min-width:0}.wv-launch-tourism-card img{display:block;width:100%;height:auto;border-radius:8px}.wv-launch-tourism-card figcaption{font-size:9px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere;margin-top:3px}.wv-launch-tourism-card figcaption a{color:inherit;text-decoration:underline}.wv-launch-tourism-card.hero{display:block;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0}.wv-launch-tourism-card.hero figure{width:100%;max-width:none}.wv-launch-tourism-card.hero img{border-radius:0}.wv-launch-tourism-card.hero figcaption{padding:0 10px}.wv-launch-tourism-card.hero>div{padding:12px}.wv-launch-tourism-card.hero h3{font-size:19px}
+
+/* Compact screens, landscape and touch: keep the header and dock reachable. */
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-pills{max-width:100%;overscroll-behavior-x:contain}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-service-features button{overflow-wrap:anywhere;min-width:0}
+.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-page label{min-width:0;overflow-wrap:anywhere}
+@media(max-height:500px) and (orientation:landscape){.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-dock{bottom:calc(4px + env(safe-area-inset-bottom))}.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv6-dock button{min-height:44px}.wv6[data-wv-version="launch-candidate-2026-12-14"] .wv7-main{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}}
