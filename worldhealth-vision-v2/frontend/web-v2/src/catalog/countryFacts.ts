@@ -1,0 +1,6 @@
+import type {WorldIconName} from "../components/ui/WorldIcon";
+type Fact={title:string;en:string;description:string;enDescription:string;source:string;url:string;icon:WorldIconName};
+export const COUNTRY_FACTS:Record<string,Fact[]>={GAB:[
+ {title:"Le Gabon figure parmi les pays les plus boisés du monde.",en:"Gabon is among the world's most forested countries.",description:"La forêt constitue une caractéristique géographique majeure. Voir les observations annuelles et comparer leur couverture; aucun rang exact n’est affirmé sans calcul sur une période commune.",enDescription:"Forests are a major geographic feature. Consult annual observations; no exact rank is claimed without comparable data.",source:"Banque mondiale · superficie forestière",url:"https://data.worldbank.org/indicator/AG.LND.FRST.ZS?locations=GA",icon:"globe"},
+ {title:"Deux sites gabonais sont inscrits au patrimoine mondial.",en:"Two Gabonese sites are on the World Heritage List.",description:"Écosystème et paysage culturel relique de Lopé-Okanda et parc national de l’Ivindo. Consultez la liste officielle pour les détails.",enDescription:"Ecosystem and Relict Cultural Landscape of Lopé-Okanda and Ivindo National Park. See the official list.",source:"UNESCO · liste du patrimoine mondial",url:"https://whc.unesco.org/en/statesparties/ga",icon:"map"}
+]};

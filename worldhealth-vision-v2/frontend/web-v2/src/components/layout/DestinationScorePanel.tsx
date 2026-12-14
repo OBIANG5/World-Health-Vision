@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CountrySummary, IndicatorOverviewResponse } from "../../api/types";
 import { fetchIndicatorOverview } from "../../api/whvApi";
+import {householdPriceSeries} from "../../api/householdPrices";
 import { useLang } from "../../context/LanguageContext";
 import { PRIORITY_LABEL, type UserPriorities, useUserProfile } from "../../context/UserProfileContext";
 import {WorldIcon} from "../ui/WorldIcon";
@@ -120,18 +121,8 @@ function scoreLabel(score: number | null, lang: "fr" | "en"): string {
 // Niveau de prix (indice, réf. mondiale ≈ 100) = PIB/hab nominal ÷ PIB/hab PPA,
 // perspective Banque mondiale (cohérent et mondial — même base que « Pouvoir d'achat »).
 async function priceLevelFor(iso3: string): Promise<number | null> {
-  try {
-    const [nominalOv, pppOv] = await Promise.all([
-      fetchIndicatorOverview(iso3, "NY.GDP.PCAP.CD"),
-      fetchIndicatorOverview(iso3, "NY.GDP.PCAP.PP.CD"),
-    ]);
-    const wb = (ov: IndicatorOverviewResponse): number | null =>
-      ov.sourcePerspectives.find(p => p.sourceCode === "WORLD_BANK" && p.numericValue !== null)?.numericValue ?? null;
-    const nominal = wb(nominalOv), ppp = wb(pppOv);
-    return nominal !== null && ppp !== null && ppp > 0 ? (nominal / ppp) * 100 : null;
-  } catch {
-    return null;
-  }
+ const series=await householdPriceSeries(iso3);const period=Object.keys(series).sort().at(-1);
+ return period?series[period]:null;
 }
 
 // Dimension « coût de la vie » : moins cher = meilleure note (invert).
@@ -139,10 +130,10 @@ function priceDim(priceLevel: number | null): DimScore {
   return {
     value: normalize(priceLevel, 25, 150, true),
     confidence: priceLevel !== null ? "MEDIUM" : "",
-    agreement: priceLevel !== null ? "CONSISTENT" : "",
+    agreement: priceLevel !== null ? "INSUFFICIENT_DATA" : "",
     sourceCount: priceLevel !== null ? 1 : 0,
     lensName: "Coût de la vie (Banque mondiale)",
-    indicatorCode: "PA.NUS.PPPC.RF",
+    indicatorCode: "PA.NUS.PRVT.PP",
   };
 }
 
@@ -252,7 +243,8 @@ type Props = {
 
 export default function DestinationScorePanel({ countries, onOpenCountry, onClose, initialIso3 }: Props) {
   const lang = useLang();
-  const { profile } = useUserProfile();
+  const { profile, updatePriority } = useUserProfile();
+  const [submitted,setSubmitted]=useState(false);
   const [scores, setScores] = useState<Map<string, CountryScore>>(new Map());
   const [addSearch, setAddSearch] = useState("");
   const [sortBy, setSortBy] = useState<"composite" | keyof UserPriorities>("composite");
@@ -322,25 +314,29 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
 
   // Charger la shortlist par vagues (3 à la fois pour ne pas surcharger)
   useEffect(() => {
+    if(!submitted)return;
+    let alive=true,timer:ReturnType<typeof setTimeout>|undefined;
     let i = 0;
     const step = async () => {
+      if(!alive)return;
       const batch = shortlist.slice(i, i + 3);
       if (batch.length === 0) return;
       await Promise.all(batch.map(loadCountry));
       i += 3;
-      if (i < shortlist.length) setTimeout(step, 200);
+      if (alive&&i < shortlist.length) timer=setTimeout(step, 200);
     };
-    step();
-  }, [shortlist, loadCountry]);
+    void step();
+    return()=>{alive=false;if(timer)clearTimeout(timer);};
+  }, [shortlist, loadCountry,submitted]);
 
   // Pays triés
   const sorted = useMemo(() => {
-    const list = Array.from(scores.values()).filter(s => s.loaded && !s.error);
+    const list = Array.from(scores.values()).filter(s => s.loaded && !s.error).map(s=>({...s,composite:computeComposite(s.dimensions,profile.priorities)}));
     return list.sort((a, b) => {
       if (sortBy === "composite") return (b.composite ?? -1) - (a.composite ?? -1);
       return (b.dimensions[sortBy]?.value ?? -1) - (a.dimensions[sortBy]?.value ?? -1);
     });
-  }, [scores, sortBy]);
+  }, [scores, sortBy,profile.priorities]);
 
   const notLoaded = shortlist.length - Array.from(scores.values()).filter(s => s.loaded).length;
 
@@ -358,7 +354,7 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
         <div className="ds-header-left">
           <span className="ds-header-icon"><WorldIcon name="destination" size={23}/></span>
           <div>
-            <h2 className="ds-title">{lang === "fr" ? "Score de destination" : "Destination score"}</h2>
+            <h2 className="ds-title">{lang === "fr" ? "Quel pays vous convient ?" : "Destination score"}</h2>
             <p className="ds-subtitle">
               {lang === "fr"
                 ? "Classement personnalisé selon vos priorités"
@@ -370,6 +366,7 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
       </div>
 
       <div className="ds-body">
+        <section className="wv-launch-score"><h3>{lang==="fr"?"Vos priorités":"Your priorities"}</h3><p>{lang==="fr"?"Pondérations initiales modifiables. Un résultat n’est calculé que si tous vos critères pondérés sont documentés.":"Adjustable initial weights. All weighted criteria need data."}</p>{(Object.keys(profile.priorities) as (keyof UserPriorities)[]).map(k=><label key={k}><span>{PRIORITY_LABEL[k][lang]} · {profile.priorities[k]}/10</span><input type="range" min="0" max="10" value={profile.priorities[k]} onChange={e=>updatePriority(k,+e.target.value)}/></label>)}<button className="wv7-primary" onClick={()=>setSubmitted(true)}>{lang==="fr"?"Découvrir mes destinations":"Discover my destinations"}</button><p>{lang==="fr"?"Classement limité aux pays analysés, pas un classement mondial exhaustif.":"Ranking limited to analysed countries."}</p></section>
         {/* Info profil actif */}
         <div className="ds-profile-bar">
           <span className="ds-profile-label">
@@ -412,7 +409,7 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
         </div>
 
         {/* Chargement progressif */}
-        {notLoaded > 0 && (
+        {submitted && notLoaded > 0 && (
           <div className="ds-loading-bar">
             <div className="ds-loading-fill" style={{ width: `${Math.round(((shortlist.length - notLoaded) / shortlist.length) * 100)}%` }} />
           </div>
@@ -422,7 +419,7 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
         <div className="ds-list">
           {sorted.map((cs, i) => (
             <div key={cs.iso3} className="ds-rank-item">
-              <span className="ds-rank">{i + 1}</span>
+              <span className="ds-rank">{cs.composite===null?"—":i+1}</span>
               <ScoreRow
                 country={cs}
                 priorities={profile.priorities}
@@ -431,7 +428,7 @@ export default function DestinationScorePanel({ countries, onOpenCountry, onClos
               />
             </div>
           ))}
-          {notLoaded > 0 && (
+          {submitted && notLoaded > 0 && (
             <p className="ds-loading-note">
               {lang === "fr" ? `Analyse en cours… ${notLoaded} pays restants` : `Analyzing… ${notLoaded} countries remaining`}
             </p>

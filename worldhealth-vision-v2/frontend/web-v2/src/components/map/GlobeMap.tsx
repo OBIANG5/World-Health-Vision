@@ -166,26 +166,16 @@ function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:Fea
      ? active?"rgba(67,228,250,.15)":over?"rgba(70,230,239,.23)":"rgba(0,0,0,0)"
      : active?"#90dc55":over?"#d8ed6f":landColor(region,latitude,outer?.length?outer.reduce((sum,p)=>sum+p[0],0)/outer.length:0);
    ctx.strokeStyle=textureCanvas
-     ? active?"#b2faff":over?"#e4ffff":"rgba(235,252,255,.65)"
+     ? active?"#f2d89a":over?"#ffffff":"rgba(250,248,225,.93)"
      : active?"#f7ffff":over?"#ffffff":"rgba(248,255,252,.93)";
-   ctx.lineWidth=active?2.0:over?1.7:Math.max(.58,r*.0025);
-   for(const p of polys)if(p[0])paintRing(ctx,p[0],pose,cx,cy,r);
+   ctx.lineWidth=active?2.0:over?1.7:Math.max(.85,r*.0035);
+   for(const p of polys)if(p[0]){const color=ctx.strokeStyle,width=ctx.lineWidth,fill=ctx.fillStyle;ctx.strokeStyle="rgba(13,31,34,.78)";ctx.lineWidth=width+1.05;paintRing(ctx,p[0],pose,cx,cy,r);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.fillStyle="rgba(0,0,0,0)";paintRing(ctx,p[0],pose,cx,cy,r);ctx.fillStyle=fill;}
   }
  }
- // High-frequency light glints and limited cloud strokes; never factual weather.
- ctx.globalAlpha=.12;ctx.strokeStyle="#f4fbff";ctx.lineWidth=Math.max(.6,r*.007);
- if(!textureCanvas)for(let k=0;k<16;k++){
-  const lat=-52+(k*37)%110,lon=-162+(k*47)%325;
-  const p=projectCoordinates(lon,lat,pose.lon,pose.lat);
-  if(p.z<.25)continue;
-  const x=cx+p.x*r,y=cy-p.y*r;
-  ctx.beginPath();ctx.ellipse(x,y,r*.034,r*.008,-.35,0,Math.PI*1.5);ctx.stroke();
- }
- ctx.globalAlpha=1;
  const light=ctx.createRadialGradient(cx-r*.34,cy-r*.45,r*.02,cx-r*.1,cy-r*.15,r*1.35);
  light.addColorStop(0,"rgba(255,255,255,.22)");
  light.addColorStop(.45,"rgba(255,255,255,.03)");
- light.addColorStop(1,"rgba(0,3,25,.50)");
+ light.addColorStop(1,"rgba(0,3,25,.22)");
  ctx.fillStyle=light;ctx.fillRect(cx-r,cy-r,r*2,r*2);
  ctx.restore();
  // Electric-blue atmosphere makes the globe read as a single spherical object.
@@ -306,7 +296,7 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
     const elapsed=last?Math.min(time-last,100):64;
     last=time;
     if(performance.now()-interaction.current>1800&&pointers.current.size===0){
-     pose.current.lon=wrap(pose.current.lon+elapsed*.0008);
+     pose.current.lon=wrap(pose.current.lon+elapsed*.0024);
      schedule();
     }
    }

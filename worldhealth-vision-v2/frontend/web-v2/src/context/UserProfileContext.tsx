@@ -40,9 +40,9 @@ export interface UserProfile {
 }
 
 const DEFAULT_PROFILE: UserProfile = {
-  homeIso3: "FRA",
-  monthlyBudgetEur: 2500,
-  situation: "employee",
+  homeIso3: "",
+  monthlyBudgetEur: 0,
+  situation: "other",
   priorities: {
     cost: 7,
     safety: 6,
@@ -88,21 +88,20 @@ function loadProfile(): UserProfile {
 export function UserProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile>(loadProfile);
   const [hasProfile, setHasProfile] = useState(
-    () => localStorage.getItem(STORAGE_KEY) !== null,
+    () => {try{return localStorage.getItem(STORAGE_KEY) !== null;}catch{return false;}},
   );
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-    setHasProfile(true);
-  }, [profile]);
+    if(hasProfile)try{localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));}catch{/* local storage unavailable */}
+  }, [profile,hasProfile]);
 
   const updateProfile = useCallback((patch: Partial<UserProfile>) => {
-    setProfile((prev) => ({ ...prev, ...patch }));
+    setHasProfile(true);setProfile((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const updatePriority = useCallback(
     (key: keyof UserPriorities, value: number) => {
-      setProfile((prev) => ({
+      setHasProfile(true);setProfile((prev) => ({
         ...prev,
         priorities: { ...prev.priorities, [key]: value },
       }));

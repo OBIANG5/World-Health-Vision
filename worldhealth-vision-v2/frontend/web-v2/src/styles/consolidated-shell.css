@@ -102,3 +102,15 @@
 .wv-launch-twocol>*{min-width:0}.wv-launch-twocol label select{width:100%}
 .wv-launch-fact{padding:9px 0;border-bottom:1px solid var(--line)}.wv-launch-fact summary{cursor:pointer;min-height:35px}
 @media(min-width:700px){.wv-launch-quick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* Approved compact country overview and personal tools. */
+.wv7-country-identity dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wv7-country-identity dl .wv-launch-currency-name{grid-column:1/-1}
+.wv-launch-fact summary{display:flex;align-items:flex-start;gap:8px;list-style:none;font-size:13px;line-height:1.35;color:var(--fg)}.wv-launch-fact summary::-webkit-details-marker{display:none}.wv-launch-fact summary span{flex:1;min-width:0}.wv-launch-fact summary small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.wv-launch-fact p{font-size:12px;line-height:1.45}.wv-launch-fact a{font-size:12px;color:inherit;text-decoration:underline}
+.wv-launch-compact{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:11px;min-height:84px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px;text-align:left;overflow-wrap:anywhere}
+.wv-launch-compact b{font-size:13px;line-height:1.25}.wv-launch-compact small,.wv-launch-compact span{font-size:11px;line-height:1.25;color:var(--muted)}.wv-launch-compact svg{color:#9dbbd2}.wv-launch-compact:nth-child(2) svg{color:#a8c5a5}.wv-launch-compact.gold svg{color:#d6bd8b}.wv-launch-compact.green svg{color:#a8c5a5}
+.wv-launch-actions{margin-top:8px}.wv-launch-income{display:flex;align-items:center;text-align:left;gap:9px;width:100%;min-height:44px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0 12px;font-size:13px}.wv-launch-income span{flex:1;min-width:0}.wv-launch-income>svg:first-child{color:#d6bd8b}
+.wv7-country .wv-launch-overview .wv-final-key-stats button{min-height:64px;padding:7px 9px;gap:3px}.wv7-country .wv-launch-overview .wv-final-key-stats button strong{font-size:19px;line-height:1.1}.wv-launch-note{color:var(--muted);font-size:11px;margin:5px 0}.wv-launch-projects button svg{color:#a8c5a5}
+.wv-launch-score{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}.wv-launch-score label{display:flex;flex-direction:column;gap:4px;font-size:13px;margin:9px 0}.wv-launch-score input{width:100%;accent-color:#a8c5a5}.wv-launch-score p{font-size:12px;color:var(--muted)}
+.wv-final-modes{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px}.wv-final-modes button{min-width:0;padding-inline:1px!important}.wv-final-modes button span{font-size:11px}.wv-final-modes button[aria-pressed=true]:nth-child(2){color:#9bbbd5}.wv-final-modes button[aria-pressed=true]:nth-child(3){color:#d6bd8b}.wv-final-modes button[aria-pressed=true]:nth-child(5){color:#a8c5a5}
+@media(max-width:350px){.wv7-country .wv-launch-overview .wv-final-key-stats button strong{font-size:15px}.wv-final-modes button span{font-size:10px}}

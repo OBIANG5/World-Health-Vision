@@ -3,6 +3,7 @@ import {geoEntry,geoName} from "../../catalog/v6Geography";
 import {WorldIcon} from "../ui/WorldIcon";
 import {Share2,TrendingUp} from "lucide-react";
 import TerritoryMap from "../map/TerritoryMap";
+import {currencyLabel} from "../../catalog/currencyLabel";
 
 export default function CountryGeographicHero({iso3,country,language,onCompare,onFollow,followed,onAlerts}:{
  iso3:string;country:CountrySummary|null;language:"fr"|"en";onCompare:()=>void;onNews:()=>void;onAlerts?:()=>void;onFollow?:()=>void;followed?:boolean;
@@ -13,7 +14,7 @@ export default function CountryGeographicHero({iso3,country,language,onCompare,o
   <div className="wv-final-title"><h1>{display} <span>{flag}</span></h1><small>{fr?"PAYS":"COUNTRY"}</small></div>
   <TerritoryMap ids={[iso3]} title={display} scopeCode={iso3} language={language}/>
   <div className="wv7-country-identity">
-   <dl><div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country?.capitalCity??"—"}</dd></div><div><dt>{fr?"Monnaie":"Currency"}</dt><dd>{country?.currencyCode??"—"}</dd></div><div><dt>{fr?"Région":"Region"}</dt><dd>{country?(geoEntry(country)?geoName(geoEntry(country)!.subregion,language):country.subregionName??country.regionName??"—"):"—"}</dd></div></dl>
+   <dl><div><dt>{fr?"Capitale":"Capital"}</dt><dd>{country?.capitalCity??"—"}</dd></div><div><dt>{fr?"Région":"Region"}</dt><dd>{country?(geoEntry(country)?geoName(geoEntry(country)!.subregion,language):country.subregionName??country.regionName??"—"):"—"}</dd></div><div className="wv-launch-currency-name"><dt>{fr?"Monnaie":"Currency"}</dt><dd>{currencyLabel(country,language)}</dd></div></dl>
    <div className="wv-final-country-actions">
     {onFollow&&<button type="button" onClick={()=>{if(!followed)onFollow();onAlerts?.();}} aria-pressed={!!followed}><WorldIcon name="star" size={17} style={followed?{color:"#d4b477",fill:"#d4b477"}:undefined}/>{followed?(fr?"Suivi · réglages":"Following · settings"):(fr?"Suivre":"Follow")}</button>}
     <button type="button" onClick={onCompare}><TrendingUp size={17}/>{fr?"Comparer":"Compare"}</button>

@@ -7,7 +7,7 @@ import type { ToolKey } from "./V6Views";
 
 type Lang = "fr" | "en";
 type Level = "country" | "region" | "continent";
-type Mode = "explore" | "weather" | "news" | "data";
+type Mode = "explore" | "weather" | "currency" | "news" | "data";
 type Selection = {level: Level; id: string; name: string; parent: string};
 type Props = {
   countries: CountrySummary[]; language: Lang;
@@ -68,7 +68,7 @@ export default function ConsolidatedHome({countries, language, renderGlobe, onCo
   const options = [...new Map(eligible.flatMap(c => {
     const s = territory(c, level);return s ? [[s.id,s] as const] : [];
   })).values()].filter(s => !query || normalize(s.name+" "+s.id).includes(normalize(query))).sort((a,b)=>a.name.localeCompare(b.name,language));
-  const modeItems: [Mode,string,WorldIconName][] = [["explore",l("Explorer","Explore"),"globe"],["weather",l("Météo","Weather"),"compass"],["news",l("Actualités","News"),"news"],["data",l("Données","Data"),"bars"]];
+  const modeItems: [Mode,string,WorldIconName][] = [["explore",l("Explorer","Explore"),"globe"],["weather",l("Météo","Weather"),"compass"],["currency",l("Monnaies","Currencies"),"currency"],["news",l("Actus","News"),"news"],["data",l("Données","Data"),"bars"]];
   const quick: [string,ToolKey,ReactNode][] = [
     [l("Comparer","Compare"),"compare",<WorldIcon name="markets" size={25}/>],
     [l("Convertir","Convert"),"currency",<ArrowLeftRight size={25}/>],
@@ -88,7 +88,7 @@ export default function ConsolidatedHome({countries, language, renderGlobe, onCo
     </div>
     <small className="wv-final-attribution">NASA Blue Marble · {l("frontières géographiques","geographic borders")}</small>
     <div className="wv6-layerbar wv-final-modes">{modeItems.map(([id,n,i])=><button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{id==="weather"?<CloudSun size={23}/>:<WorldIcon name={i} size={23}/>}<span>{n}</span></button>)}</div>
-    {mode!=="explore" && <div className="wv-final-mode-actions"><small>{l("Exploration thématique · aucune couche de données en direct","Thematic exploration · no live data overlay")}</small><div>{mode==="weather"?<button type="button" onClick={()=>onTool("weather")}>{l("Météo et climat","Weather and climate")}</button>:mode==="news"?<button type="button" onClick={onNews}>{l("Voir les actualités","Read news")}</button>:<><button type="button" onClick={()=>onTool("compare")}>{l("Comparer","Compare")}</button><button type="button" onClick={()=>onTool("sources")}>{l("Sources","Sources")}</button></>}</div></div>}
+    {mode!=="explore" && <div className="wv-final-mode-actions"><small>{l("Les couches mondiales restent à connecter. Les fiches pays et outils sont accessibles.","Global layers are not connected yet. Country pages and tools remain accessible.")}</small><div>{mode==="weather"?<button type="button" onClick={()=>onTool("weather")}>{l("Météo et climat","Weather and climate")}</button>:mode==="currency"?<button type="button" onClick={()=>onTool("currency")}>{l("Convertir et comparer","Convert and compare")}</button>:mode==="news"?<button type="button" onClick={onNews}>{l("Voir les actualités","Read news")}</button>:<><button type="button" onClick={()=>onTool("compare")}>{l("Comparer","Compare")}</button><button type="button" onClick={()=>onTool("sources")}>{l("Sources","Sources")}</button></>}</div></div>}
     {selection ? <div className="wv-final-context"><div><small>{selection.parent}</small><strong>{selection.name}</strong></div><button type="button" onClick={openSelected}>{l("Voir la fiche","View profile")}<WorldIcon name="arrow" size={16}/></button><button type="button" aria-label={l("Effacer la sélection","Clear selection")} onClick={()=>select(null)}><WorldIcon name="close" size={18}/></button></div> : <p className="wv-final-hint">{level==="country"?l("Touchez un pays pour ouvrir sa fiche.","Tap a country to open its profile."):l("Touchez un territoire pour ouvrir sa fiche.","Tap a territory to open its profile.")}</p>}
     <div className="wv6-section-title wv-final-section"><h2>{l("Outils essentiels","Essential tools")}</h2><button className="wv6-text-btn" onClick={onServices}>{l("Tout voir ›","See all ›")}</button></div>
     <div className="wv6-quick wv-final-quick">{quick.map(([name,t,icon])=><button key={t} type="button" onClick={()=>onTool(t)}>{icon}<span>{name}</span></button>)}</div>

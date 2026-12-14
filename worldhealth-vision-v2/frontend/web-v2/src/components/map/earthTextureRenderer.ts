@@ -46,7 +46,7 @@ void main() {
   // Physically inspired artistic day-side lighting. NOT a live satellite view.
   float diffuse = clamp(dot(normalize(vec3(-0.42, 0.43, 0.85)),
                             vec3(vSphere.x,vSphere.y,z)), 0.0, 1.0);
-  float light = 0.76 + 0.24 * diffuse;
+  float light = 0.86 + 0.14 * diffuse;
   float atmosphere = pow(1.0 - z, 5.0);
   // A small lift from the overly dark first proof, without painting
   // synthetic forest/desert colors or converting color into false data.
