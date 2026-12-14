@@ -17,7 +17,8 @@ type Pose={lon:number;lat:number;zoom:number};
 type Vec=[number,number,number];
 type Pt={x:number;y:number;z:number};
 type Ring=number[][];
-type Props={focus?:[number,number];countriesMap:Map<string,CountrySummary>;selectedCountryIso3:string;onCountryClick:(iso3:string)=>void};
+export type GlobeLayer={labels:Map<string,{text:string;color:string}>};
+type Props={layer?:GlobeLayer;focus?:[number,number];countriesMap:Map<string,CountrySummary>;selectedCountryIso3:string;onCountryClick:(iso3:string)=>void};
 // Biome-inspired color palette, visual presentation only (not country indicators).
 const palette:Record<string,string>={
  "Europe & Central Asia":"#68aa32","Sub-Saharan Africa":"#269149",
@@ -128,7 +129,7 @@ function landColor(region:string,latitude:number,longitude:number){
  if(region==="Sub-Saharan Africa")return "#239443";
  return palette[region]??(Math.abs(latitude)<26?"#3eaa53":"#83b64d");
 }
-function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:FeatureCollection|null,selected:string,hover:string|null,countries:Map<string,CountrySummary>,textureCanvas:HTMLCanvasElement|null){
+function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:FeatureCollection|null,selected:string,hover:string|null,countries:Map<string,CountrySummary>,textureCanvas:HTMLCanvasElement|null,layer?:GlobeLayer){
  ctx.clearRect(0,0,w,h);
  const cx=w/2,cy=h*.51,r=Math.min(w*.46,h*.46)*pose.zoom;
  
@@ -177,6 +178,11 @@ function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:Fea
  light.addColorStop(.45,"rgba(255,255,255,.03)");
  light.addColorStop(1,"rgba(0,3,25,.22)");
  ctx.fillStyle=light;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+ if(layer&&geo){
+  const boxes:{x:number;y:number;w:number}[]=[];
+  ctx.font="600 10px Geist,Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  for(const f of geo.features){const label=layer.labels.get(iso(f));if(!label)continue;const poly=rings(f.geometry).sort((a,b)=>(b[0]?.length??0)-(a[0]?.length??0))[0]?.[0];if(!poly||poly.length<4)continue;const center=poly.reduce((a,p)=>{const v=vec(p);return [a[0]+v[0],a[1]+v[1],a[2]+v[2]] as Vec;},[0,0,0] as Vec);const len=Math.hypot(...center);if(!len)continue;const p=project(center.map(v=>v/len) as Vec,pose);if(p.z<.45)continue;const x=cx+p.x*r,y=cy-p.y*r,w=ctx.measureText(label.text).width+10;if(boxes.some(b=>Math.abs(b.x-x)<(b.w+w)/2+3&&Math.abs(b.y-y)<17))continue;boxes.push({x,y,w});ctx.fillStyle="rgba(20,20,20,.88)";ctx.fillRect(x-w/2,y-7,w,14);ctx.fillStyle=label.color;ctx.fillText(label.text,x,y);}
+ }
  ctx.restore();
  // Electric-blue atmosphere makes the globe read as a single spherical object.
  ctx.save();ctx.shadowColor="rgba(48,168,195,.20)";ctx.shadowBlur=Math.max(5,r*.035);
@@ -186,7 +192,7 @@ function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:Fea
  ctx.strokeStyle="rgba(239,255,255,.55)";ctx.lineWidth=.8;
  ctx.beginPath();ctx.arc(cx,cy,r-2.5,0,Math.PI*2);ctx.stroke();
 }
-function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props){
+function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus,layer}:Props){
  const canvas=useRef<HTMLCanvasElement>(null);
  const geo=useRef<FeatureCollection|null>(null);
  // Begin over Africa and the Mediterranean as in the approved eye reference.
@@ -195,10 +201,10 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
  const drag=useRef<{moved:number}|null>(null);
  const pinch=useRef<{distance:number;zoom:number}|null>(null);
  const hovering=useRef<string|null>(null),frame=useRef<number|null>(null);
- const live=useRef({selectedCountryIso3,countriesMap});
+ const live=useRef({selectedCountryIso3,countriesMap,layer});
  const textureRenderer=useRef<EarthTextureRenderer|null>(null);
  const [textureStatus,setTextureStatus]=useState<"loading"|"ready"|"fallback">("loading");
- live.current={selectedCountryIso3,countriesMap};
+ live.current={selectedCountryIso3,countriesMap,layer};
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const [hoverName,setHoverName]=useState<string|null>(null);
  const interaction=useRef(0);
@@ -218,12 +224,13 @@ function GlobeMap({selectedCountryIso3,onCountryClick,countriesMap,focus}:Props)
   }
   render(ctx,rect.width,rect.height,pose.current,geo.current,
     live.current.selectedCountryIso3,hovering.current,
-    live.current.countriesMap,gpu?.canvas??null);
+    live.current.countriesMap,gpu?.canvas??null,live.current.layer);
  },[]);
  const schedule=useCallback(()=>{
   if(frame.current!==null)return;
   frame.current=requestAnimationFrame(()=>{frame.current=null;draw();});
  },[draw]);
+ useEffect(()=>schedule(),[layer,schedule]);
  useEffect(()=>{
   let alive=true;
   const earth=new Image();
