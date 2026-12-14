@@ -14,3 +14,17 @@ Branche de travail isolée. Aucun déploiement, aucune dépense, aucune modifica
 Catalogue Services, accès directs, nouvel écran coût de vie (Banque mondiale consommation et change), retrait de certains exemples préremplis, bases tourisme/études/travail/investissement/blog, styles compacts. Les pages à connecter ne prétendent pas offrir de réservation/cotations.
 ## Qualification
 Code non exécuté dans un vrai checkout à ce stade. Ne pas annoncer READY ni production. Tester typecheck/build, parcours mobiles et desktop, Safari réel, sources, retour navigateur, overflow, navigation et comparaison; vérifier tout lien et licence; compléter les données et le logo. Ne pas confondre cette branche avec la référence finale approuvée après test.
+
+
+## Checkpoint d’implémentation — 14 décembre 2026
+
+Branche isolée `work/world-vision-launch-2026-12-14`. Ne pas déployer ni fusionner avant validation utilisateur.
+
+- 90600f8859cbc5dda680b61e51598f4d6b9a751b : services, coût de la vie Général/Détails/Mes revenus, premières routes projets.
+- fb0d18f2b09d2211ac2a0f0f91d6db749839ccf0 : fiche pays compacte, faits Gabon, noms complets monnaies, priorités destinations, globe.
+- 585a8cc0430863469f7fd3b11ec048fee7e2e2ac : logo original détourage, favicon, contexte pays, couche monnaies.
+- 002334676950bf8e7d9392149354dfca9aea48cf : tourisme illustré Gabon avec crédits/licences, onglet Tourisme, couches population/inflation/électricité Banque mondiale, optimisation du tracé et calculs de prix.
+
+Vérification réelle : 7 assertions Node sur householdPriceMath.ts et launch-household-prices.test.mjs exécutées avec succès. SHA des blobs contrôlés identiques aux fichiers testés : 5ac90bd4f87659cf5e9523eb088efd5803f988dd et 0c6cd1b19a96ae87e648c2cab0f762f9b0407b95. Logo contrôlé : ca396a68953278b97f62f8226bffe8c3f4d03ab3.
+
+Limites : compilation TypeScript/Vite complète, navigation réelle, rendu mobile, photos et appels réseau non qualifiés. Le clone local est bloqué par DNS ; Vercel a annulé les builds de cette branche selon sa configuration existante. Aucune publication, aucune dépense. Les couches météo et actualités ne disposent pas encore d’un flux mondial, les nouvelles couches devises et données restent à tester en direct. Tourisme et faits remarquables : pilote Gabon, pas une couverture mondiale. Photos à héberger et contrôler avant publication ; icône iPhone non intégrée. Pas de changement de moteur cartographique, ni de promesse HD. Données historiques et valeurs par défaut héritées à auditer. Score destinations : cinq critères, liste initiale limitée ; ne pas présenter comme classement mondial exhaustif. Blog : accès éditorial initial, pas de générateur automatique. SEO : métadonnées et noindex de prépublication, pas encore de SSR/prérendu ni d’URLs dédiées. Prochaine étape : qualification réelle de la branche et correction des défauts, puis présentation à l’utilisateur avant tout déploiement. Conserver intégralement les éléments validés ; ne pas réduire le périmètre à un seul service.
