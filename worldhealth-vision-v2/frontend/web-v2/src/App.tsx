@@ -5,7 +5,7 @@ import { lazy, Suspense, useState, useMemo, useEffect, useRef } from "react";
 import EyeMapFrame from "./components/layout/EyeMapFrame";
 import {WorldIcon} from "./components/ui/WorldIcon";
 import { type VisionAction, type VisionId } from "./product/visionProducts";
-import { useWorldNavigation } from "./navigation/worldRoute";
+import { parseWorldRoute,useWorldNavigation } from "./navigation/worldRoute";
 import {countryDrawerSection,type CountryEntrySection,type CountryEntryIndicator} from "./navigation/countryEntry";
 import { LanguageProvider, useLang, useToggleLang } from "./context/LanguageContext";
 import { UserProfileProvider, useUserProfile } from "./context/UserProfileContext";
@@ -79,7 +79,7 @@ function AppContent(){
  const activeCountry=route.kind==="country";
  const mainRef=useRef<HTMLElement>(null);
  useEffect(()=>{mainRef.current?.scrollTo({top:0,behavior:"auto"});},[route,page]);
- useEffect(()=>{const reset=()=>{setTool(null);setToolCountry(null);setScope(null);setPage("home");setSelectedVision(null);setShowStatRegions(false);};window.addEventListener("popstate",reset);return()=>window.removeEventListener("popstate",reset);},[]);
+ useEffect(()=>{const reset=()=>{const next=parseWorldRoute(window.location.search);setTool(null);setToolCountry(null);setScope(next.kind==="country"?next.iso3:null);setPage("home");setSelectedVision(next.kind==="visions"?next.product:null);setShowStatRegions(false);};window.addEventListener("popstate",reset);return()=>window.removeEventListener("popstate",reset);},[]);
  function go(p:Page,keepScope=false){setPage(p);setTool(null);setToolCountry(null);setShowStatRegions(false);if(!keepScope)setScope(null);setSelectedVision(null);navigate({kind:"home"});}
  function openCountry(iso3:string,s:CountryEntrySection="overview",indicator?:CountryEntryIndicator){setToolCountry(null);setScope(iso3);setShowStatRegions(false);setTool(null);setPage("home");setSelectedVision(null);navigate({kind:"country",iso3,...(s==="overview"?{}:{section:s,indicator})});}
  function closeTool(){setTool(null);setToolCountry(null);}
