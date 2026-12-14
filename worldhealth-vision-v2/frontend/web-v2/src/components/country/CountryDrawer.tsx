@@ -59,6 +59,8 @@ type Props = {
   onVisionAction: (action: VisionAction) => void;
   onOpenTool: (tool:ToolKey)=>void;
   initialSection?: CountrySection;
+  initialIndicator?: string;
+  onOpenToolForCountry?:(tool:ToolKey,iso3:string)=>void;
 };
 
 // ---------------------------------------------------------------------------
@@ -1116,13 +1118,13 @@ function FxConverterSection({ baseCurrency }: { baseCurrency: string }) {
 export default function CountryDrawer({
   open, onClose, selectedCountryIso3, onCountryChange,
   countries, countriesLoading, countriesError, catalogSource,
-  watched = false, onToggleWatch, onOpenVision, onVisionAction, onOpenTool, initialSection = "overview",
+  watched = false, onToggleWatch, onOpenVision, onVisionAction, onOpenTool, onOpenToolForCountry, initialSection = "overview", initialIndicator,
 }: Props) {
   const lang = useLang();
   const fr = lang === "fr";
   const [activeTab, setActiveTab] = useState<DrawerTab>("economy");
   const [activeSection, setActiveSection] = useState<CountrySection>(initialSection);
-  const [focusIndicator,setFocusIndicator]=useState<string|null>(null);
+  const [focusIndicator,setFocusIndicator]=useState<string|null>(initialIndicator??null);
   const countryBodyRef = useRef<HTMLDivElement>(null);
   function navigateToSection(section: CountrySection) {
     setActiveSection(section);
@@ -1324,8 +1326,8 @@ export default function CountryDrawer({
               : "The international status of this territory is disputed. Coverage and data definitions may differ across sources."}
           </p>}
 
-          {activeSection==="life"&&<LifeVision embedded key={selectedCountryIso3} country={countryReference??undefined} countries={countries} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool}/>}
-          {activeSection==="tourism"&&<CountryProjects embedded key={selectedCountryIso3} kind="tourism" country={countryReference??undefined} countries={countries} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool}/>}
+          {activeSection==="life"&&<LifeVision embedded key={selectedCountryIso3} country={countryReference??undefined} countries={countries} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool} onOpenForCountry={onOpenToolForCountry}/>}
+          {activeSection==="tourism"&&<CountryProjects embedded key={selectedCountryIso3} kind="tourism" country={countryReference??undefined} countries={countries} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool} onOpenForCountry={onOpenToolForCountry}/>}
           {activeSection==="travel"&&<TravelVision embedded key={selectedCountryIso3} country={countryReference??undefined} onClose={()=>navigateToSection("overview")} onOpen={onOpenTool}/>}
           {activeSection === "overview" && <section className="whv-country-overview wv-final-country-overview wv-launch-overview" aria-label={fr?"Aperçu":"Overview"}>
             {(COUNTRY_FACTS[selectedCountryIso3]??[]).map(f=><details className="wv-launch-fact" key={f.title}><summary><WorldIcon name={f.icon} size={17}/><span>{fr?f.title:f.en}<small>{f.source}</small></span><WorldIcon name="arrow" size={15}/></summary><p>{fr?f.description:f.enDescription}</p><a href={f.url} target="_blank" rel="noopener noreferrer">{fr?"Consulter la source":"Read source"} ↗</a></details>)}

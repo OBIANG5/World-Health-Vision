@@ -6,6 +6,7 @@ import EyeMapFrame from "./components/layout/EyeMapFrame";
 import {WorldIcon} from "./components/ui/WorldIcon";
 import { type VisionAction, type VisionId } from "./product/visionProducts";
 import { useWorldNavigation } from "./navigation/worldRoute";
+import {countryDrawerSection,type CountryEntrySection,type CountryEntryIndicator} from "./navigation/countryEntry";
 import { LanguageProvider, useLang, useToggleLang } from "./context/LanguageContext";
 import { UserProfileProvider, useUserProfile } from "./context/UserProfileContext";
 import { useCountryCatalog } from "./hooks/useCountryCatalog";
@@ -67,7 +68,7 @@ function AppContent(){
  const [tool,setTool]=useState<ToolKey|null>(null);
  const [toolCountry,setToolCountry]=useState<string|null>(null);
  const [scope,setScope]=useState<string|null>(route.kind==="country"?route.iso3:null);
- const [section,setSection]=useState<"overview"|"compare"|"news">("overview");
+ const section=route.kind==="country"?countryDrawerSection(route.section):"overview";
  const region=route.kind==="territory"?route.code:null;
  const [showStatRegions,setShowStatRegions]=useState(false);
  const [focus]=useState<[number,number]>([12,8]);
@@ -78,8 +79,9 @@ function AppContent(){
  const activeCountry=route.kind==="country";
  const mainRef=useRef<HTMLElement>(null);
  useEffect(()=>{mainRef.current?.scrollTo({top:0,behavior:"auto"});},[route,page]);
+ useEffect(()=>{const reset=()=>{setTool(null);setToolCountry(null);setScope(null);setPage("home");setSelectedVision(null);setShowStatRegions(false);};window.addEventListener("popstate",reset);return()=>window.removeEventListener("popstate",reset);},[]);
  function go(p:Page,keepScope=false){setPage(p);setTool(null);setToolCountry(null);setShowStatRegions(false);if(!keepScope)setScope(null);setSelectedVision(null);navigate({kind:"home"});}
- function openCountry(iso3:string,s:"overview"|"compare"|"news"="overview"){setToolCountry(null);setScope(iso3);setShowStatRegions(false);setTool(null);setPage("home");setSection(s);navigate({kind:"country",iso3});}
+ function openCountry(iso3:string,s:CountryEntrySection="overview",indicator?:CountryEntryIndicator){setToolCountry(null);setScope(iso3);setShowStatRegions(false);setTool(null);setPage("home");setSelectedVision(null);navigate({kind:"country",iso3,...(s==="overview"?{}:{section:s,indicator})});}
  function closeTool(){setTool(null);setToolCountry(null);}
  function openTool(t:ToolKey){setTool(t);}
  function openToolForCountry(t:ToolKey,iso:string){setToolCountry(iso||null);setTool(t);}
@@ -94,11 +96,11 @@ function AppContent(){
   if(a==="sources"){openTool("sources");return;}
   openTool("radar");
  }
- function openRegion(code:string,level:"region"|"continent"="region"){setScope(null);setTool(null);setShowStatRegions(false);setPage("home");navigate({kind:"territory",code,level});}
+ function openRegion(code:string,level:"region"|"continent"="region"){setScope(null);setTool(null);setToolCountry(null);setShowStatRegions(false);setPage("home");navigate({kind:"territory",code,level});}
  const displayedPage=route.kind==="visions"?"services":page;
- const routeTool:ToolKey|null=route.kind==="money"?"currency":route.kind==="tourism"?"travel":route.kind==="radar"?"radar":route.kind==="sources"?"sources":null;
+ const routeTool:ToolKey|null=route.kind==="country"&&(route.section==="weather"||route.section==="currency")?route.section:route.kind==="money"?"currency":route.kind==="tourism"?"tourism":route.kind==="radar"?"radar":route.kind==="sources"?"sources":null;
  const opened=tool??routeTool;
- function dismiss(){closeTool();if(routeTool)navigate({kind:"home"});}
+ function dismiss(){closeTool();if(routeTool){if(route.kind==="country")navigate({kind:"country",iso3:route.iso3},{replace:true});else navigate({kind:"home"});}}
  const home=route.kind==="home"&&displayedPage==="home"&&!region;
  const label=(a:string,b:string)=>fr?a:b;
  return <div className={"whv-page wv6 "+theme} data-wv-version="launch-candidate-2026-12-14">
@@ -110,7 +112,7 @@ function AppContent(){
    {displayedPage==="watch"&&route.kind==="home"&&<V6Watch countries={countries} watched={watchlist} onCountry={openCountry} onRemove={toggle} onTool={openTool}/>}
    {displayedPage==="profile"&&route.kind==="home"&&<V6Profile countries={countries} language={lang} theme={theme} onTheme={v=>{setTheme(v);localStorage.setItem("wv-v6-theme",v)}} onLanguage={toggleLang} onTool={openTool} watched={watchlist} onCountry={openCountry}/>}
    <Suspense fallback={<p className="wv6-loading">{label("Chargement…","Loading…")}</p>}>
-    {activeCountry&&<CountryDrawer key={route.iso3+section} open onClose={()=>go("home")} selectedCountryIso3={route.iso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} watched={isWatched(route.iso3)} onToggleWatch={()=>toggle(route.iso3)} initialSection={section} onOpenTool={openTool} onOpenVision={openVision} onVisionAction={openAction}/>}
+    {activeCountry&&<CountryDrawer key={route.iso3+":"+section+":"+(route.indicator??"")} open onClose={()=>go("home")} selectedCountryIso3={route.iso3} onCountryChange={openCountry} countries={countries} countriesLoading={loading} countriesError={error} catalogSource={source} watched={isWatched(route.iso3)} onToggleWatch={()=>toggle(route.iso3)} initialSection={section} initialIndicator={route.indicator} onOpenTool={openTool} onOpenToolForCountry={openToolForCountry} onOpenVision={openVision} onVisionAction={openAction}/>}
     {route.kind==="territory"&&<V6Region key={route.level+route.code} level={route.level} code={route.code} countries={countries} language={lang} onCountry={openCountry} onRegion={openRegion} onBack={()=>go("home")} onStats={()=>setShowStatRegions(true)}/>}
     {showStatRegions&&<RegionDrawer open onClose={()=>setShowStatRegions(false)} countries={countries} onOpenCountry={openCountry}/>}
     {route.kind==="search"&&<WorldDiscovery language={lang} onToggleLanguage={toggleLang} countries={countries} loading={loading} unavailable={!countries.length} catalogSource={source} onClose={()=>go("home")} onCountry={openCountry} onVision={openVision} onSources={()=>openTool("sources")}/>}
@@ -118,7 +120,7 @@ function AppContent(){
     {opened==="favorites"&&<WatchlistPanel watchedIso3s={watchlist} countries={countries} onOpenCountry={openCountry} onRemove={toggle} onClose={dismiss}/>}
     {(opened==="currency"||opened==="strength"||opened==="bank"||opened==="loan"||opened==="transfers")&&<MoneyVision key={opened+":"+(activeIso??"global")} initialTab={opened} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
     {opened==="travel"&&<TravelVision key={activeIso??"global"} country={country} onClose={dismiss} onOpen={openTool}/>}
-    {opened==="weather"&&<ClimateVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool}/>}
+    {opened==="weather"&&<ClimateVision key={activeIso??"global"} country={country} countries={countries} onClose={dismiss} onOpen={openTool} onOpenForCountry={openToolForCountry}/>}
     {opened==="radar"&&<GlobalRadarPanel key={activeIso??"global"} initialSubject={country?.displayName??""} onClose={dismiss}/>}
     {(opened==="purchasing"||opened==="living"||opened==="cost")&&<LifeVision initialTab={opened==="purchasing"?"Mes revenus":"Général"} key={opened+":"+(activeIso??"global")} country={country} countries={countries} onClose={dismiss} onOpen={openTool} onOpenForCountry={openToolForCountry}/>}
     {opened==="realestate"&&<RealEstatePanel initialIso3={activeIso??undefined} countries={countries} onOpenCountry={openCountry} onClose={dismiss}/>}

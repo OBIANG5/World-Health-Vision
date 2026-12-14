@@ -8,11 +8,12 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { VISION_PRODUCTS, type VisionId } from "../product/visionProducts";
+import {readCountryEntry,type CountryEntry} from "./countryEntry";
 
 export type WorldRoute =
   | { kind: "home" }
   | { kind: "visions"; product: VisionId }
-  | { kind: "country"; iso3: string }
+  | ({ kind: "country"; iso3: string } & CountryEntry)
   | { kind: "territory"; level: "region" | "continent"; code: string }
   | { kind: "sources" }
   | { kind: "radar" }
@@ -37,7 +38,7 @@ export function parseWorldRoute(search: string): WorldRoute {
   }
   if (view === "country") {
     const iso3 = (params.get("iso3") ?? "").toUpperCase();
-    return /^[A-Z]{3}$/.test(iso3) ? { kind: "country", iso3 } : { kind: "invalid" };
+    return /^[A-Z]{3}$/.test(iso3) ? { kind: "country", iso3, ...readCountryEntry(params.get("section"),params.get("indicator")) } : { kind: "invalid" };
   }
   if (view === "territory") {
     const code=params.get("code")??"", level=params.get("level");
@@ -57,6 +58,8 @@ export function urlForWorldRoute(currentUrl: string, next: WorldRoute): string {
   url.searchParams.delete("product");
   url.searchParams.delete("code");
   url.searchParams.delete("level");
+  url.searchParams.delete("section");
+  url.searchParams.delete("indicator");
   switch (next.kind) {
     case "home":
       break;
@@ -68,6 +71,7 @@ export function urlForWorldRoute(currentUrl: string, next: WorldRoute): string {
       if (!/^[A-Z]{3}$/.test(next.iso3)) throw new Error("Unsafe country code for public URL");
       url.searchParams.set("wv", "country");
       url.searchParams.set("iso3", next.iso3);
+      {const entry=readCountryEntry(next.section??null,next.indicator??null);if(entry.section)url.searchParams.set("section",entry.section);if(entry.indicator)url.searchParams.set("indicator",entry.indicator);}
       break;
     case "territory":
       if(!validTerritory(next.code,next.level)) throw new Error("Invalid geographic route");

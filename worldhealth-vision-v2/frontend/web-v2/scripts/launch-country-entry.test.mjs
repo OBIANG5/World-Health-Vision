@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {entryForMode,readCountryEntry,countryDrawerSection} from "../src/navigation/countryEntry.ts";
+assert.deepEqual(entryForMode("explore"),{});
+assert.deepEqual(entryForMode("weather"),{section:"weather"});
+assert.deepEqual(entryForMode("currency"),{section:"currency"});
+assert.deepEqual(entryForMode("news"),{section:"news"});
+assert.deepEqual(entryForMode("data","EG.ELC.ACCS.ZS"),{section:"data",indicator:"EG.ELC.ACCS.ZS"});
+assert.deepEqual(readCountryEntry("data","SP.POP.TOTL"),{section:"data",indicator:"SP.POP.TOTL"});
+assert.deepEqual(readCountryEntry("data","<script>"),{section:"data"});
+assert.deepEqual(readCountryEntry("news","EG.ELC.ACCS.ZS"),{section:"news"});
+assert.deepEqual(readCountryEntry("unknown","EG.ELC.ACCS.ZS"),{});
+assert.deepEqual(readCountryEntry("overview",null),{});
+assert.equal(countryDrawerSection("weather"),"overview");
+assert.equal(countryDrawerSection("currency"),"overview");
+assert.equal(countryDrawerSection("data"),"data");
+assert.equal(countryDrawerSection("news"),"news");
+assert.equal(countryDrawerSection("compare"),"compare");
+console.log("15 country entry assertions passed");

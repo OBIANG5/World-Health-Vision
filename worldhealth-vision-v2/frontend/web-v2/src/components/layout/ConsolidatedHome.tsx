@@ -8,6 +8,7 @@ import type { CountrySummary } from "../../api/types";
 import { geoEntry, geoName } from "../../catalog/v6Geography";
 import { WorldIcon, type WorldIconName } from "../ui/WorldIcon";
 import type { ToolKey } from "./V6Views";
+import {entryForMode,type CountryEntrySection,type CountryEntryIndicator} from "../../navigation/countryEntry";
 
 type Lang = "fr" | "en";
 type Level = "country" | "region" | "continent";
@@ -16,7 +17,7 @@ type Selection = {level: Level; id: string; name: string; parent: string};
 type Props = {
   countries: CountrySummary[]; language: Lang;
   renderGlobe: (iso3: string, onPick: (iso3: string) => void, layer?:GlobeLayer) => ReactNode;
-  onCountry: (iso3: string) => void;
+  onCountry: (iso3: string,section?:CountryEntrySection,indicator?:CountryEntryIndicator) => void;
   onRegion: (code: string, level: "region" | "continent") => void;
   onScope: (iso3: string | null) => void;
   onSearch: () => void; onTool: (tool: ToolKey) => void;
@@ -70,7 +71,7 @@ export default function ConsolidatedHome({countries, language, renderGlobe, onCo
     setLevel(next);setSelection(null);onScope(null);setQuery("");
   }
   function openTerritory(s: Selection) {
-    if (s.level === "country") { if (/^[A-Z]{3}$/.test(s.id)) onCountry(s.id); }
+    if (s.level === "country") { if (/^[A-Z]{3}$/.test(s.id)){const entry=entryForMode(mode,GLOBAL_INDICATORS[indicator].code);onCountry(s.id,entry.section,entry.indicator);} }
     else onRegion(s.id,s.level);
   }
   function openSelected() { if(selection) openTerritory(selection); }
