@@ -140,3 +140,8 @@
  .wv7-country .wv-launch-overview .wv-final-key-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
  .wv7-country .wv-launch-projects{grid-template-columns:repeat(7,minmax(0,1fr))}
 }
+
+/* Dense country overview: keep the detail affordance on the period line. */
+.wv7-country .wv-launch-overview .wv-final-key-stats button small:last-child{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;line-height:1.25}
+.wv7-country .wv-launch-overview .wv-final-key-stats button small:last-child span{display:inline;flex-shrink:0}
+@media(min-width:375px) and (max-width:999px){.wv7-country .wv-launch-projects{grid-template-columns:repeat(4,minmax(0,1fr))}.wv7-country .wv-launch-projects button{font-size:11px;min-height:60px}}
