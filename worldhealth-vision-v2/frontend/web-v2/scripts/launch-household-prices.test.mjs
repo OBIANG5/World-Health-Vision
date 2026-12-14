@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {combineHouseholdSeries,householdComparison} from "../src/api/householdPriceMath.ts";
+const p=[{year:"2024",value:300},{year:"2025",value:280},{year:"2023",value:-1},{year:"2022",value:10}];
+const fx=[{year:"2024",value:600},{year:"2025",value:560},{year:"2023",value:100},{year:"2022",value:0}];
+assert.deepEqual(combineHouseholdSeries(p,fx),{"2024":50,"2025":50});
+assert.deepEqual(householdComparison({"2024":100,"2025":90},{"2024":80}),{year:"2024",index:80,purchasing:1.25});
+assert.equal(householdComparison({"2025":80},{"2024":80}),null);
+assert.equal(householdComparison({"2025":0},{"2025":80}),null);
+assert.equal(householdComparison({"2025":100},{"2025":Infinity}),null);
+assert.deepEqual(householdComparison({"2024":80},{"2024":100}),{year:"2024",index:125,purchasing:.8});
+assert.deepEqual(householdComparison({"2024":80},{"2024":80}),{year:"2024",index:100,purchasing:1});
+console.log("7 household price assertions passed");

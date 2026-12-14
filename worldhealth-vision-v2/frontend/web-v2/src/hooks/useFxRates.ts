@@ -14,7 +14,7 @@ type State = {
 
 const ratesCache = new Map<string, FxRatesResponse>();
 
-export function useFxRates(baseCurrency: string): State {
+export function useFxRates(baseCurrency: string, enabled=true): State {
   const supported = FX_SUPPORTED_CURRENCIES.has(baseCurrency.toUpperCase());
   const effectiveBase = supported ? baseCurrency.toUpperCase() : "USD";
 
@@ -26,6 +26,7 @@ export function useFxRates(baseCurrency: string): State {
   });
 
   useEffect(() => {
+    if(!enabled)return;
     let active = true;
     const cached = ratesCache.get(effectiveBase);
     if (cached) {
@@ -52,7 +53,7 @@ export function useFxRates(baseCurrency: string): State {
       });
 
     return () => { active = false; };
-  }, [effectiveBase, supported]);
+  }, [effectiveBase, supported,enabled]);
 
   return state;
 }

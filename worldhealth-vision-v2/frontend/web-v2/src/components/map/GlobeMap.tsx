@@ -67,6 +67,8 @@ function pick(data:FeatureCollection,lon:number,lat:number){
 // Cache great-circle interpolation once per real GeoJSON ring: no expensive
 // acos/sin rebuilding on every frame of the rotating Earth.
 const ringCache=new WeakMap<Ring,Vec[]>();
+const labelCenters=new WeakMap<Feature,Vec|null>();
+function labelCenter(f:Feature):Vec|null{if(labelCenters.has(f))return labelCenters.get(f)??null;const poly=rings(f.geometry).sort((a,b)=>(b[0]?.length??0)-(a[0]?.length??0))[0]?.[0];if(!poly||poly.length<4){labelCenters.set(f,null);return null;}const center=poly.reduce((a,p)=>{const v=vec(p);return [a[0]+v[0],a[1]+v[1],a[2]+v[2]] as Vec;},[0,0,0] as Vec);const len=Math.hypot(...center);const result=len?center.map(v=>v/len) as Vec:null;labelCenters.set(f,result);return result;}
 function sampled(ring:Ring,pose:Pose):Pt[]{
  if(ring.length<3)return [];
  let vectors=ringCache.get(ring);
@@ -95,10 +97,11 @@ function paintRing(ctx:CanvasRenderingContext2D,ring:Ring,pose:Pose,cx:number,cy
  const pts=sampled(ring,pose);
  if(pts.length<3||pts.every(p=>p.z<=0))return;
  const xx=(p:Pt)=>cx+p.x*r,yy=(p:Pt)=>cy-p.y*r;
+ const finish=()=>{ctx.closePath();ctx.fill();const color=ctx.strokeStyle,width=ctx.lineWidth;ctx.strokeStyle="rgba(13,31,34,.78)";ctx.lineWidth=width+1.05;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();};
  if(pts.every(p=>p.z>=0)){
   ctx.beginPath();ctx.moveTo(xx(pts[0]),yy(pts[0]));
   for(const p of pts.slice(1))ctx.lineTo(xx(p),yy(p));
-  ctx.closePath();ctx.fill();ctx.stroke();return;
+  finish();return;
  }
  const hidden=pts.findIndex(p=>p.z<=0),cycle=pts.slice(hidden).concat(pts.slice(0,hidden));
  let first:Pt|null=null,prev=cycle[0];
@@ -110,7 +113,7 @@ function paintRing(ctx:CanvasRenderingContext2D,ring:Ring,pose:Pose,cx:number,cy
    const last=limb(prev,p);ctx.lineTo(xx(last),yy(last));
    const start=Math.atan2(-last.y,last.x),end=Math.atan2(-first.y,first.x);
    const delta=Math.atan2(Math.sin(end-start),Math.cos(end-start));
-   ctx.arc(cx,cy,r,start,start+delta,delta<0);ctx.closePath();ctx.fill();ctx.stroke();first=null;
+   ctx.arc(cx,cy,r,start,start+delta,delta<0);finish();first=null;
   }
   prev=p;
  }
@@ -170,7 +173,7 @@ function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:Fea
      ? active?"#f2d89a":over?"#ffffff":"rgba(250,248,225,.93)"
      : active?"#f7ffff":over?"#ffffff":"rgba(248,255,252,.93)";
    ctx.lineWidth=active?2.0:over?1.7:Math.max(.85,r*.0035);
-   for(const p of polys)if(p[0]){const color=ctx.strokeStyle,width=ctx.lineWidth,fill=ctx.fillStyle;ctx.strokeStyle="rgba(13,31,34,.78)";ctx.lineWidth=width+1.05;paintRing(ctx,p[0],pose,cx,cy,r);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.fillStyle="rgba(0,0,0,0)";paintRing(ctx,p[0],pose,cx,cy,r);ctx.fillStyle=fill;}
+   for(const p of polys)if(p[0])paintRing(ctx,p[0],pose,cx,cy,r);
   }
  }
  const light=ctx.createRadialGradient(cx-r*.34,cy-r*.45,r*.02,cx-r*.1,cy-r*.15,r*1.35);
@@ -181,7 +184,7 @@ function render(ctx:CanvasRenderingContext2D,w:number,h:number,pose:Pose,geo:Fea
  if(layer&&geo){
   const boxes:{x:number;y:number;w:number}[]=[];
   ctx.font="600 10px Geist,Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  for(const f of geo.features){const label=layer.labels.get(iso(f));if(!label)continue;const poly=rings(f.geometry).sort((a,b)=>(b[0]?.length??0)-(a[0]?.length??0))[0]?.[0];if(!poly||poly.length<4)continue;const center=poly.reduce((a,p)=>{const v=vec(p);return [a[0]+v[0],a[1]+v[1],a[2]+v[2]] as Vec;},[0,0,0] as Vec);const len=Math.hypot(...center);if(!len)continue;const p=project(center.map(v=>v/len) as Vec,pose);if(p.z<.45)continue;const x=cx+p.x*r,y=cy-p.y*r,w=ctx.measureText(label.text).width+10;if(boxes.some(b=>Math.abs(b.x-x)<(b.w+w)/2+3&&Math.abs(b.y-y)<17))continue;boxes.push({x,y,w});ctx.fillStyle="rgba(20,20,20,.88)";ctx.fillRect(x-w/2,y-7,w,14);ctx.fillStyle=label.color;ctx.fillText(label.text,x,y);}
+  for(const f of geo.features){const label=layer.labels.get(iso(f));if(!label)continue;const center=labelCenter(f);if(!center)continue;const p=project(center,pose);if(p.z<.45)continue;const x=cx+p.x*r,y=cy-p.y*r,w=ctx.measureText(label.text).width+10;if(boxes.some(b=>Math.abs(b.x-x)<(b.w+w)/2+3&&Math.abs(b.y-y)<17))continue;boxes.push({x,y,w});ctx.fillStyle="rgba(20,20,20,.88)";ctx.fillRect(x-w/2,y-7,w,14);ctx.fillStyle=label.color;ctx.fillText(label.text,x,y);}
  }
  ctx.restore();
  // Electric-blue atmosphere makes the globe read as a single spherical object.
