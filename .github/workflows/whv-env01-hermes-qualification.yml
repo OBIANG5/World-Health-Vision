@@ -1,0 +1,79 @@
+name: "ENV-01 - Hermes installation smoke"
+on:
+  push:
+    branches:
+      - lab/world-vision-hermes-m00
+    paths:
+      - worldhealth-vision-v2/docs/agents/ENV01_RUN_APPROVED.txt
+
+permissions: {}
+concurrency:
+  group: whv-env01-hermes-qualification
+  cancel-in-progress: false
+
+jobs:
+  hermes-install:
+    if: github.ref == 'refs/heads/lab/world-vision-hermes-m00'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Confirm runtime and public network access
+        run: |
+          set -euo pipefail
+          echo "Runner only; no project checkout, no model credentials, no deploy."
+          uname -srm
+          node --version
+          python3 --version
+          git --version
+          df -h .
+          curl -fsSL --max-time 30 -o /dev/null https://hermes-agent.nousresearch.com/
+          # Public endpoint probe only. No credentials; no inference.
+          status=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' https://api.deepseek.com/models)
+          echo "DeepSeek unauthenticated models endpoint HTTP: $status"
+          case "$status" in 200|401|403) ;; *) echo "Unexpected endpoint status; inspect network/provider"; exit 1 ;; esac
+
+      - name: Resolve and record official stable release
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 30 https://api.github.com/repos/NousResearch/hermes-agent/releases/latest > "$RUNNER_TEMP/hermes-release.json"
+          tag=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag_name"])' "$RUNNER_TEMP/hermes-release.json")
+          [[ "$tag" =~ ^v[0-9][A-Za-z0-9._-]*$ ]]
+          git ls-remote https://github.com/NousResearch/hermes-agent.git "refs/tags/$tag" "refs/tags/$tag^{}" > "$RUNNER_TEMP/hermes-ref.txt"
+          sha=$(awk -v ref="refs/tags/$tag^{}" '$2==ref {print $1}' "$RUNNER_TEMP/hermes-ref.txt")
+          if [[ -z "$sha" ]]; then sha=$(awk -v ref="refs/tags/$tag" '$2==ref {print $1}' "$RUNNER_TEMP/hermes-ref.txt"); fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "Official release: $tag @ $sha"
+          echo "HERMES_RELEASE_SHA=$sha" >> "$GITHUB_ENV"
+          curl -fsSL --max-time 60 "https://raw.githubusercontent.com/NousResearch/hermes-agent/$sha/scripts/install.sh" > "$RUNNER_TEMP/hermes-install.sh"
+          bash -n "$RUNNER_TEMP/hermes-install.sh"
+          sha256sum "$RUNNER_TEMP/hermes-install.sh"
+          bash "$RUNNER_TEMP/hermes-install.sh" --help > "$RUNNER_TEMP/hermes-install-help.txt"
+          cat "$RUNNER_TEMP/hermes-install-help.txt"
+
+      - name: Install Hermes without account setup or background gateway
+        run: |
+          set -euo pipefail
+          # Refuse unknown installer interfaces instead of guessing flags.
+          for flag in --commit --non-interactive --no-gateway-service; do
+            grep -q -- "$flag" "$RUNNER_TEMP/hermes-install-help.txt" || { echo "Unsupported installer flag: $flag"; exit 1; }
+          done
+          bash "$RUNNER_TEMP/hermes-install.sh" --commit "$HERMES_RELEASE_SHA" --non-interactive --no-gateway-service </dev/null
+
+      - name: Verify executable (no model call)
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$HOME/.hermes/bin:$PATH"
+          command -v hermes
+          hermes --version
+          hermes --help
+          {
+            echo "## ENV-01 installation smoke"
+            echo "- Official release commit: $HERMES_RELEASE_SHA"
+            echo "- Hermes CLI: executable verified"
+            echo "- No private checkout, model key, inference or deployment"
+            echo "- Browser tooling, tool calling, model auth and resume remain unqualified"
+            echo "- Runner is ephemeral; this is not a permanent Codespaces installation"
+          } >> "$GITHUB_STEP_SUMMARY"
