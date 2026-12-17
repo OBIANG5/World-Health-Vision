@@ -1,0 +1,1 @@
+2026-12-17 — Owner approved the bounded ENV-01 installation smoke test via GitHub Actions (15-minute job; no inference, credentials, private checkout or deploy). No authorization for further paid runs or product missions.
