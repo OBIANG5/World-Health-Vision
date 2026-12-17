@@ -48,7 +48,6 @@ jobs:
           # This is a bounded synthetic smoke, NOT a qualified private-code sandbox.
           cat > "$RUNNER_TEMP/wv_env01b.py" <<'PY'
           import http.server, json, os, secrets, subprocess, threading, urllib.request, urllib.error
-          from pathlib import Path
           key = os.environ.pop("WV_ENV01_DEEPSEEK_KEY")
           model = "deepseek-flash"
           upstream = "https://api.deepseek.com"
@@ -173,9 +172,9 @@ jobs:
               assert subprocess.run(clean+["test","!","-r",f"/proc/{os.getpid()}/environ"],check=False).returncode == 0
               one = run("In this synthetic mission only, read input.json. Write solve.py that reads that JSON and prints its sum. Run the program using the terminal. Save only its numeric output to result.txt. Do not access any other files, network or credentials. Remember this session challenge for the next turn without saving it to any file: "+nonce+". Finish with DONE.", ["--usage-file",mission+"/usage1.json"])
               # Trusted verification, not the model's self-assessment.
-              result = Path(mission+"/result.txt")
-              assert result.is_file() and result.read_text().strip() == "37", "Wrong or missing result file"
-              check = subprocess.run(clean+["timeout","20","python3",mission+"/solve.py"],cwd=mission,text=True,capture_output=True,check=True,timeout=25)
+              result = subprocess.run(clean+["cat",mission+"/result.txt"],text=True,capture_output=True,check=True,timeout=10)
+              assert result.stdout.strip() == "37", "Wrong or missing result file"
+              check = subprocess.run(clean+["bash","-c","cd /home/wvtest/mission && exec timeout 20 python3 solve.py"],text=True,capture_output=True,check=True,timeout=25)
               assert check.stdout.strip() == "37", "Independent program execution failed"
               assert usage["tool_calls_seen"] > 0, "No model tool call observed"
               print("File creation, terminal execution and independent check: passed.",flush=True)
