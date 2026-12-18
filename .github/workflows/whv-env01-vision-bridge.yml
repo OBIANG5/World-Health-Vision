@@ -1,0 +1,138 @@
+name: "ENV-01E - bounded visual tool for Hermes"
+on:
+  push:
+    branches:
+      - lab/world-vision-hermes-m00
+    paths:
+      - worldhealth-vision-v2/docs/agents/ENV01E_RUN_APPROVED.txt
+
+permissions:
+  actions: read
+concurrency:
+  group: whv-env01e-vision
+  cancel-in-progress: false
+
+jobs:
+  vision:
+    if: github.ref == 'refs/heads/lab/world-vision-hermes-m00'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve the two verified public UI screenshots
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: 17223060737
+          run-id: 50287315249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/wv-prior-evidence
+          merge-multiple: true
+
+      - name: Test a constrained vision command with a separate Linux user
+        shell: bash
+        env:
+          WV_ENV01_DEEPSEEK_KEY: ${{ secrets.WV_ENV01_DEEPSEEK_KEY }}
+        run: |
+          set -euo pipefail
+          cd /tmp
+          sudo useradd --create-home --shell /bin/bash wvtest
+          if sudo -u wvtest -H sudo -n true 2>/dev/null; then exit 1; fi
+          cat > /tmp/wv-vision-tool.py <<'PY'
+          # Public-only tool command: never receives the upstream credential.
+          import json, sys, urllib.request
+          question = sys.argv[1]
+          body = json.dumps({"images":["desktop","mobile"],"question":question}).encode()
+          req = urllib.request.Request("http://127.0.0.1:18767/vision",data=body,headers={"Content-Type":"application/json"})
+          with urllib.request.urlopen(req,timeout=100) as response:
+              answer=json.load(response)
+          print(json.dumps(answer,ensure_ascii=False))
+          PY
+          chmod 755 /tmp/wv-vision-tool.py
+          cat > "$RUNNER_TEMP/wv-vision-controller.py" <<'PY'
+          import base64, hashlib, http.server, json, os, subprocess, threading, urllib.request, urllib.error
+          from pathlib import Path
+          key=os.environ.pop("WV_ENV01_DEEPSEEK_KEY", "")
+          if not key:
+              raise SystemExit("Dedicated secret missing")
+          root=Path(os.environ["RUNNER_TEMP"])/"wv-prior-evidence"
+          files={"desktop":root/"chromium-1440x900-home.png","mobile":root/"chromium-390x844-home.png"}
+          images={}
+          for name, path in files.items():
+              raw=path.read_bytes()
+              if not raw.startswith(b"\x89PNG\r\n\x1a\n") or len(raw)>1024*1024:
+                  raise SystemExit("Unexpected image type/size")
+              images[name]="data:image/png;base64,"+base64.b64encode(raw).decode()
+          if sum(map(len,images.values()))>2*1024*1024:
+              raise SystemExit("Combined image byte budget exceeded")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
+          calls=0
+          stats={}
+          class Handler(http.server.BaseHTTPRequestHandler):
+              def log_message(self,*args): pass
+              def reply(self,status,obj):
+                  data=json.dumps(obj,ensure_ascii=False).encode()
+                  self.send_response(status)
+                  self.send_header("Content-Type","application/json")
+                  self.send_header("Content-Length",str(len(data)))
+                  self.end_headers()
+                  self.wfile.write(data)
+              def do_POST(self):
+                  global calls, stats
+                  if self.path!="/vision" or calls>=1:
+                      return self.reply(429,{"error":"Qualification request limit reached"})
+                  try:
+                      n=int(self.headers.get("Content-Length","0"))
+                      if not 0<n<=4096: return self.reply(400,{"error":"Input size"})
+                      obj=json.loads(self.rfile.read(n))
+                      q=obj.get("question","")
+                      if obj.get("images")!=["desktop","mobile"] or not isinstance(q,str) or not 1<=len(q)<=1200:
+                          return self.reply(400,{"error":"Unsupported input"})
+                      content=[{"type":"text","text":q+"\nFirst image: desktop."},{"type":"image_url","image_url":{"url":images["desktop"]}},{"type":"text","text":"Second image: mobile."},{"type":"image_url","image_url":{"url":images["mobile"]}}]
+                      payload={"model":"deepseek-flash","messages":[{"role":"user","content":content}],"thinking":{"type":"disabled"},"response_format":{"type":"json_object"},"max_tokens":768,"stream":False}
+                      calls+=1
+                      request=urllib.request.Request("https://api.deepseek.com/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
+                      with opener.open(request,timeout=90) as response:
+                          answer=json.load(response)
+                      usage=answer.get("usage",{})
+                      stats={k:v for k,v in usage.items() if isinstance(v,int) and k in ("prompt_tokens","completion_tokens","total_tokens","prompt_cache_hit_tokens","prompt_cache_miss_tokens")}
+                      obj=json.loads(answer["choices"][0]["message"]["content"])
+                      keys={"desktop_modes","mobile_modes","observation"}
+                      if set(obj)!=keys or any(not isinstance(v,str) or len(v)>600 for v in obj.values()):
+                          return self.reply(502,{"error":"Unexpected answer format"})
+                      self.reply(200,obj)
+                  except urllib.error.HTTPError as e:
+                      print("Vision upstream HTTP",e.code,flush=True)
+                      self.reply(502,{"error":"Upstream request failed"})
+                  except Exception as e:
+                      print("Vision failure class:",type(e).__name__,flush=True)
+                      self.reply(502,{"error":"Vision qualification failed"})
+          server=http.server.HTTPServer(("127.0.0.1",18767),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          clean=["sudo","-u","wvtest","-H","env","-i","HOME=/home/wvtest","USER=wvtest","PATH=/usr/bin:/bin"]
+          try:
+              assert subprocess.run(clean+["test","!","-r",f"/proc/{os.getpid()}/environ"]).returncode==0
+              prompt="Inspect the two World-Vision screenshots. Locate the row of five map modes (Explorer, Météo, Monnaies, Actualités, Données) relative to the globe in each screenshot. Return JSON only with keys desktop_modes and mobile_modes, each one of right/below/other, and observation, one short factual sentence in French. Do not infer from names. Use the images."
+              proc=subprocess.run(clean+["python3","/tmp/wv-vision-tool.py",prompt],capture_output=True,text=True,timeout=110,check=True)
+              result=json.loads(proc.stdout)
+              checks={"one_real_model_call":calls==1,"two_images_sent":len(images)==2,"correct_desktop":result["desktop_modes"]=="right","correct_mobile":result["mobile_modes"]=="below"}
+              print("Visual tool checks:",json.dumps(checks),flush=True)
+              print("Visual result:",json.dumps(result,ensure_ascii=False),flush=True)
+              outdir=Path(os.environ["RUNNER_TEMP"])/"wv-vision-evidence"
+              outdir.mkdir(exist_ok=True)
+              (outdir/"checkpoint.json").write_text(json.dumps({"mission":"ENV-01E","base_commit":"f9e541a8c64a0f4f633062bc13250f5861a0d3be","reference_run":50287315249,"result":result,"checks":checks,"usage":stats},indent=2,ensure_ascii=False))
+              if not all(checks.values()): raise SystemExit("Visual tool response did not match independent measurements.")
+          finally:
+              server.shutdown()
+              print("Vision requests:",calls,"usage:",json.dumps(stats),flush=True)
+          PY
+          python3 "$RUNNER_TEMP/wv-vision-controller.py"
+
+      - name: Preserve filtered visual checkpoint
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: world-vision-visual-tool-checkpoint
+          path: ${{ runner.temp }}/wv-vision-evidence/checkpoint.json
+          retention-days: 7
+          if-no-files-found: warn
