@@ -79,6 +79,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ux01-baseline" "$RUNNER_TEMP/ux01-result"
           chmod 700 "$RUNNER_TEMP/ux01-baseline" "$RUNNER_TEMP/ux01-result"
           git -C launch archive HEAD worldhealth-vision-v2/frontend/web-v2 | tar -xf - -C "$RUNNER_TEMP/ux01-baseline" --strip-components=3
+          (cd "$RUNNER_TEMP/ux01-baseline" && npm ci --no-audit --no-fund)
           sudo mkdir -p /opt/wv-qa/browsers
           sudo chown -R "$(id -u):$(id -g)" /opt/wv-qa
           cd /opt/wv-qa
