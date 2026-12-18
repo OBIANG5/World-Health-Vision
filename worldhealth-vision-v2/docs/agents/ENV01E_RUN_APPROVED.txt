@@ -1,0 +1,1 @@
+2026-12-18 — Follow-up to ENV-01D native vision failure. Public launch screenshots only, one Flash multimodal generation, max 768 output tokens, 5-minute runner, no Hermes reinstall, no other provider, no private source or production changes. Owner requested continued technical qualification after 5 EUR top-up. No automatic retries.
