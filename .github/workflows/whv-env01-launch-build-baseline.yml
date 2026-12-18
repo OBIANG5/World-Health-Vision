@@ -1,0 +1,145 @@
+name: "ENV-01C2 - launch build browser and public connectivity"
+on:
+  push:
+    branches:
+      - lab/world-vision-hermes-m00
+    paths:
+      - worldhealth-vision-v2/docs/agents/ENV01C2_RUN_APPROVED.txt
+
+permissions:
+  contents: read
+concurrency:
+  group: whv-env01c2-browser
+  cancel-in-progress: false
+
+jobs:
+  public-browser:
+    if: github.ref == 'refs/heads/lab/world-vision-hermes-m00'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Diagnose public domain without changing DNS or hosting
+        run: |
+          echo "DNS resolution:"
+          timeout 8 getent ahosts worldvision.app | head -n 8 || true
+          for family in -4 -6; do
+            echo "HTTPS probe $family"
+            curl "$family" -sS -o /dev/null --connect-timeout 8 --max-time 15 -w 'http=%{http_code} dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} total=%{time_total}\n' https://worldvision.app/ || true
+          done
+
+      - name: Checkout the verified launch commit read-only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f9e541a8c64a0f4f633062bc13250f5861a0d3be
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Build the actual launch frontend
+        working-directory: worldhealth-vision-v2/frontend/web-v2
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          node --version
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Install pinned public browser tooling
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wv-browser"
+          cd "$RUNNER_TEMP/wv-browser"
+          npm init -y >/dev/null
+          npm install --save-exact --no-audit --no-fund playwright@1.58.2
+          npx --no-install playwright install --with-deps chromium webkit
+
+      - name: Capture launch build at mobile and desktop sizes
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wv-browser"
+          mkdir -p evidence
+          npm --prefix "$GITHUB_WORKSPACE/worldhealth-vision-v2/frontend/web-v2" run preview -- --host 127.0.0.1 --port 5399 --strictPort > "$RUNNER_TEMP/wv-preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:5399/ >/dev/null; then ready=true; break; fi
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then cat "$RUNNER_TEMP/wv-preview.log"; exit 1; fi
+          cat > baseline.mjs <<'JS'
+          import { chromium, webkit } from "playwright";
+          import { writeFile } from "node:fs/promises";
+          const origin = "http://127.0.0.1:5399/";
+          const out = [];
+          // Selectors and globe coordinates derived from existing consolidated-browser-qualification.mjs.
+          // This is observation of the verified launch source build, not a claim about the deployed Hostinger bytes.
+          function globePoint(r) {
+            const rad=Math.PI/180,a=12*rad,b=8*rad,lo=11.59*rad,la=-.95*rad;
+            const x=Math.cos(la)*Math.sin(lo-a),y=Math.sin(la)*Math.cos(b)-Math.cos(la)*Math.cos(lo-a)*Math.sin(b);
+            const radius=Math.min(r.width*.46,r.height*.46);
+            return {x:r.x+r.width/2+x*radius,y:r.y+r.height*.51-y*radius};
+          }
+          for (const [name,engine,viewports] of [
+            ["chromium",chromium,[[390,844],[1440,900]]],
+            ["webkit",webkit,[[390,844]]]
+          ]) {
+            let browser;
+            try {
+              browser=await engine.launch({headless:true});
+              for(const [width,height] of viewports){
+                const id=name+"-"+width+"x"+height;
+                const rec={id,home:false,country:false,issues:[]};out.push(rec);
+                let context;
+                try {
+                  context=await browser.newContext({viewport:{width,height},hasTouch:width<500,isMobile:width<500,deviceScaleFactor:1,reducedMotion:"reduce",locale:"fr-FR"});
+                  const page=await context.newPage();
+                  page.setDefaultTimeout(15000);
+                  let errorCount=0;page.on("pageerror",()=>errorCount++);
+                  const response=await page.goto(origin,{waitUntil:"domcontentloaded",timeout:35000});
+                  rec.http=response?.status()??null;
+                  rec.sameOrigin=new URL(page.url()).origin===new URL(origin).origin;
+                  if(!rec.sameOrigin)throw Error("Unexpected origin");
+                  await page.locator(".wv-final-home").waitFor();
+                  await page.waitForFunction(()=>["ready","fallback"].includes(document.querySelector(".whv-globe-shell")?.dataset.earthRenderer),null,{timeout:25000}).catch(()=>rec.issues.push("renderer not ready within timeout"));
+                  await page.evaluate(()=>document.fonts.ready);
+                  rec.home=true;
+                  rec.layout=await page.evaluate(()=>{
+                    const box=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?{x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}:null;};
+                    const globe=box(".whv-globe-canvas"),modes=box(".wv-final-modes");
+                    return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,globe,modes,modesBelowGlobe:globe&&modes?modes.y>=globe.bottom-3:null,renderer:document.querySelector(".whv-globe-shell")?.dataset.earthRenderer??null};
+                  });
+                  await page.screenshot({path:"evidence/"+id+"-home.png",animations:"disabled",timeout:20000});
+                  try {
+                    const canvas=page.locator(".whv-globe-canvas");
+                    await page.waitForFunction(()=>document.querySelector(".whv-globe-shell")?.dataset.geometryState==="ready",null,{timeout:20000});
+                    await page.getByRole("button",{name:"Recentrer le globe",exact:true}).click();
+                    const rect=await canvas.boundingBox();
+                    if(!rect)throw Error("globe missing");
+                    const p=globePoint(rect);
+                    if(width<500)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);
+                    await page.waitForURL(/wv=country.*iso3=GAB/,{timeout:15000});
+                    await page.locator(".wv-final-title h1").filter({hasText:"Gabon"}).waitFor();
+                    rec.country=true;
+                    await page.screenshot({path:"evidence/"+id+"-gabon.png",animations:"disabled",timeout:20000});
+                  }catch(e){rec.issues.push("country route: "+e.name);}
+                  rec.pageErrors=errorCount;
+                }catch(e){rec.issues.push("home: "+e.name);}
+                finally{await context?.close();}
+              }
+            }catch(e){out.push({engine:name,issues:["launch: "+e.name]});}
+            finally{await browser?.close();}
+          }
+          await writeFile("evidence/baseline.json",JSON.stringify(out,null,2));
+          console.log(JSON.stringify(out,null,2));
+          if(out.length!==3||!out.every(x=>x.home))process.exitCode=1;
+          JS
+          node baseline.mjs
+
+      - name: Preserve screenshots and measured baseline
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: world-vision-launch-build-baseline
+          path: ${{ runner.temp }}/wv-browser/evidence/
+          retention-days: 7
+          if-no-files-found: warn
