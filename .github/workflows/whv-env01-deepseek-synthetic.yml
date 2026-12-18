@@ -20,6 +20,32 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Check DeepSeek credential before installing anything
+        env:
+          WV_ENV01_DEEPSEEK_KEY: ${{ secrets.WV_ENV01_DEEPSEEK_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          key = os.environ.get("WV_ENV01_DEEPSEEK_KEY")
+          if not key:
+              raise SystemExit("FAIL: dedicated GitHub secret missing or unavailable.")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+          req = urllib.request.Request("https://api.deepseek.com/user/balance", headers={"Authorization":"Bearer "+key})
+          try:
+              with opener.open(req, timeout=30) as resp:
+                  data = json.load(resp)
+          except urllib.error.HTTPError as e:
+              raise SystemExit(f"FAIL: DeepSeek authentication/balance endpoint HTTP {e.code}; no response body logged.")
+          print("PASS: GitHub secret present and DeepSeek credential authenticated.")
+          if data.get("is_available") is not True:
+              raise SystemExit("FAIL: DeepSeek reports no available balance; no inference attempted.")
+          print("PASS: DeepSeek reports available balance. Amount not logged. No inference performed.")
+          PY
+
       - name: Install already verified Hermes release in separate account
         run: |
           set -euo pipefail
@@ -29,7 +55,20 @@ jobs:
             echo "Unsafe test account: sudo available"; exit 1
           fi
           install -m 755 /dev/null /tmp/wv-hermes-install.sh
-          curl -fsSL --max-time 60 https://raw.githubusercontent.com/NousResearch/hermes-agent/bfc3c81caa2837c53baa6930c3c9a458b1c0acc0/scripts/install.sh > /tmp/wv-hermes-install.sh
+          # Raw CDN can throttle shared GitHub runner IPs. Use independent transports.
+          pin=bfc3c81caa2837c53baa6930c3c9a458b1c0acc0
+          if ! curl -fsSL --connect-timeout 10 --max-time 45 "https://raw.githubusercontent.com/NousResearch/hermes-agent/$pin/scripts/install.sh" > /tmp/wv-hermes-install.sh; then
+            echo "Raw CDN unavailable; trying GitHub contents API."
+            if ! curl -fsSL --connect-timeout 10 --max-time 45 -H 'Accept: application/vnd.github.raw+json' "https://api.github.com/repos/NousResearch/hermes-agent/contents/scripts/install.sh?ref=$pin" > /tmp/wv-hermes-install.sh; then
+              echo "Contents API unavailable; retrieving pinned file via git."
+              source_dir=$(mktemp -d)
+              git -C "$source_dir" init -q
+              timeout 90 git -C "$source_dir" fetch --depth=1 --no-tags https://github.com/NousResearch/hermes-agent.git "$pin"
+              test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$pin"
+              git -C "$source_dir" show FETCH_HEAD:scripts/install.sh > /tmp/wv-hermes-install.sh
+              rm -rf "$source_dir"
+            fi
+          fi
           echo "834210f073bf44b46d7831cb909287a5582de9dcad322c76e8fd7a70339faa39  /tmp/wv-hermes-install.sh" | sha256sum -c -
           bash -n /tmp/wv-hermes-install.sh
           sudo -u wvtest -H env -i HOME=/home/wvtest USER=wvtest LOGNAME=wvtest PATH=/usr/local/bin:/usr/bin:/bin bash /tmp/wv-hermes-install.sh --commit bfc3c81caa2837c53baa6930c3c9a458b1c0acc0 --non-interactive --no-gateway-service </dev/null
