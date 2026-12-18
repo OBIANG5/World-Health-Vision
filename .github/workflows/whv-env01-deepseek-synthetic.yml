@@ -15,7 +15,7 @@ jobs:
   synthetic:
     if: github.ref == 'refs/heads/lab/world-vision-hermes-m00'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 14
     defaults:
       run:
         shell: bash
@@ -23,6 +23,7 @@ jobs:
       - name: Install already verified Hermes release in separate account
         run: |
           set -euo pipefail
+          cd /tmp
           sudo useradd --create-home --shell /bin/bash wvtest
           if sudo -u wvtest -H sudo -n true 2>/dev/null; then
             echo "Unsafe test account: sudo available"; exit 1
@@ -42,6 +43,7 @@ jobs:
           WV_ENV01_DEEPSEEK_KEY: ${{ secrets.WV_ENV01_DEEPSEEK_KEY }}
         run: |
           set -euo pipefail
+          cd /tmp
           test -n "$WV_ENV01_DEEPSEEK_KEY" || { echo "Missing dedicated qualification secret"; exit 1; }
           # No private repository checkout or production credentials. The model
           # receives a dummy local key, not the upstream key. Runner holds it.
