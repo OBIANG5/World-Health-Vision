@@ -189,11 +189,16 @@ def copy_regular(src,dst,limit):
 def preserve():
     # All model-controlled files are read only after killing its processes.
     try:
+        if MISSION.is_symlink() or MISSION.resolve()!=MISSION: raise RuntimeError("Invalid mission root")
         candidate=TEMP/"ux01-candidate"
         snapshot(MISSION,candidate,scan=True)
         patch_from(TEMP/"ux01-sanitized",candidate)
     except Exception as e:
         print("Patch export blocked:",type(e).__name__,flush=True)
+    if MISSION.is_symlink() or MISSION.resolve()!=MISSION:
+        result["usage"]=usage
+        (OUT/"verification.json").write_text(json.dumps(result,indent=2))
+        return
     if (MISSION/"MISSION_CHECKPOINT.md").is_file():
         s=bounded_read(MISSION/"MISSION_CHECKPOINT.md",50000)
         if s and not SECRET_VALUE.search(s.encode()): (OUT/"MISSION_CHECKPOINT.md").write_text(s)
@@ -233,6 +238,7 @@ try:
     if notes and not SECRET_VALUE.search(notes.encode()): (OUT/"RESEARCH.md").write_text(notes)
     kill_agent()
     phase="code"
+    firewall()
     sanitized=TEMP/"ux01-sanitized"
     snapshot(BASE,sanitized,scan=True)
     # Copy a fresh frontend snapshot only, no Git credentials or unrelated history.
@@ -245,7 +251,9 @@ try:
         subprocess.run(["sudo","install","-o","wvtest","-g","wvtest","-m","600",str(TEMP/"wv-prior-evidence"/name),str(target)],check=True)
     note=TEMP/"ux01-research.md";note.write_text(notes or "Research incomplete. Do not invent sources.")
     subprocess.run(["sudo","install","-o","wvtest","-g","wvtest","-m","600",str(note),str(MISSION/"RESEARCH.md")],check=True)
-    checked(["bash","-c","cd /home/wvtest/mission && npm ci --no-audit --no-fund"],240)
+    # Dependencies were installed from the verified lockfile in a separate no-key step.
+    subprocess.run(["sudo","cp","-a",str(BASE/"node_modules"),str(MISSION/"node_modules")],check=True)
+    subprocess.run(["sudo","chown","-R","wvtest:wvtest",str(MISSION/"node_modules")],check=True)
     checked(["bash","-c","cd /home/wvtest/mission && if [ ! -e node_modules/playwright ]; then ln -s /opt/wv-qa/node_modules/playwright node_modules/playwright; fi"])
     # The vision bridge reads screenshots as the unprivileged user, not as the runner.
     vision=TEMP/"wv-vision.py"
@@ -264,7 +272,6 @@ req=urllib.request.Request('http://127.0.0.1:18765/vision',data=body,headers={'C
 with urllib.request.urlopen(req,timeout=105) as r:print(json.load(r)['observation'])
 """)
     subprocess.run(["sudo","install","-m","755",str(vision),"/opt/wv-qa/vision.py"],check=True)
-    firewall()
     checked([str(HOME/".local/bin/hermes"),"config","set","agent.max_turns","24"])
     checked([str(HOME/".local/bin/hermes"),"config","set","agent.budget_warning_ratio","0.75"])
     prompt="""Tu es le développeur DeepSeek chargé de la mission UX-01, méthode A. Lis MISSION.md intégralement, puis RESEARCH.md, les sources et les tests existants. Respecte toutes les exigences du cahier initial. Lis les skills installés pertinents et applique-les; ne te contente pas de les nommer. Le code est un snapshot autorisé du frontend de lancement, sans dépôt distant. Analyse les captures avant modification avec python3 /opt/wv-qa/vision.py before-desktop.png before-mobile.png 'analyse la composition et les cinq modes'. Utilise les résultats de la recherche publique, examine le code et réalise une vraie amélioration. Tu as accès au terminal, aux fichiers et à Playwright local; pas de réseau externe à cette étape, pas de nouvelle dépendance à télécharger. Si un moteur alternatif demande une dépendance non installée, documente la décision et travaille sur les améliorations compatibles plutôt que bloquer. Utilise npm run build, le script existant et des captures de ta version; commande de vision disponible une seconde fois pour deux PNG après modification. Le contrôleur effectuera aussi des tests indépendants. Sauvegarde MISSION_CHECKPOINT.md tôt puis mets-le à jour: décisions, skills réellement utilisés, sources, fichiers, tests, mesures, défauts et prochaines étapes. Ne termine pas par un plan seul: modifie réellement le frontend et vérifie. Ne fabrique rien. Pas de déploiement. Si limite de temps/appels, laisse un candidat compilable et une reprise précise. La qualité et la preuve priment sur la prétention d'avoir tout terminé."""
