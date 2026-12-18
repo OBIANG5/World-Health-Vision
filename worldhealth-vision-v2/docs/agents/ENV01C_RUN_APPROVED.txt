@@ -1,0 +1,1 @@
+2026-12-18 — Owner requested parallel qualification and concrete progress. Bounded public frontend browser baseline: 10-minute maximum, no private checkout, no API key or model inference, read-only navigation and short-lived screenshots. Does not authorize product changes or deployment.
