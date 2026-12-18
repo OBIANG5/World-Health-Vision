@@ -3,3 +3,5 @@
 Retry after runner 155096872002 failed before authentication: inaccessible inherited cwd /home/runner/work; corrected cwd to /tmp; no inference used in first attempt, retry timeout reduced to 14 minutes. Same 12-call cap.
 
 2026-12-18: owner explicitly requested continued diagnosis and testing. Run 50284136504 failed on raw.githubusercontent.com HTTP 429 before any key access. Retry includes auth-only preflight and three pinned installer transports; no increase to 12 generation calls or 14-minute job cap.
+
+2026-12-18: owner confirmed top-up of 5 EUR and requested continued qualification. Retry the bounded ENV-01B workflow after balance blocker; no change to 12 generation calls, 14-minute timeout, synthetic-only scope.
